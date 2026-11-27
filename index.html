@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2942">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Checador">
+<link rel="manifest" href="manifest.json">
+<title>Checador de Asistencia · Reconocimiento Facial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<!-- Librería face-api.js para reconocimiento facial en cliente -->
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+/* ── PALETA AZUL MARINO INDUSTRIAL (FERRETERÍA) ─── */
+:root{
+  --bg:            #e2e8f0;
+  --surface:       #ffffff;
+  --surface2:      #f1f5f9;
+  --border:        #cbd5e1;
+  --border-strong: #94a3b8;
+  --navy-dark:     #091929;
+  --primary:       #0f2942;
+  --primary-hover: #163a5f;
+  --accent-ind:    #f59e0b;
+  --success:       #15803d;
+  --success-bg:    #dcfce7;
+  --warn:          #b45309;
+  --warn-bg:       #fef3c7;
+  --danger:        #b91c1c;
+  --danger-bg:     #fee2e2;
+  --text:          #0f172a;
+  --muted:         #475569;
+  --radius:        12px;
+  --shadow-sm:     0 2px 6px rgba(9, 25, 41, 0.07);
+  --shadow-md:     0 14px 32px -6px rgba(9, 25, 41, 0.18);
+  --font-head:     'Plus Jakarta Sans', sans-serif;
+  --font-body:     'Inter', sans-serif;
+  --font-mono:     'JetBrains Mono', monospace;
+  color-scheme:    light;
+}
+
+/* ── RESET Y FONDO TÉCNICO ──────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(15, 41, 66, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 41, 66, 0.04) 1px, transparent 1px);
+  background-size:24px 24px;
+  color:var(--text);
+  font-family:var(--font-body);font-size:15px;line-height:1.5;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+input,button,select{font-family:inherit;font-size:inherit}
+img{max-width:100%;border-radius:8px}
+
+/* ── LAYOUT ─────────────────────────────────────── */
+.screen{display:none;min-height:100dvh;flex-direction:column}
+.screen.active{display:flex;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LOGIN (ESTILO PLACA INDUSTRIAL CON MOVIMIENTO) ── */
+#screen-login{
+  position:relative;overflow:hidden;
+  align-items:center;justify-content:center;padding:1.25rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(22, 58, 95, 0.42), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    var(--navy-dark);
+  background-size:100% 100%, 32px 32px, 32px 32px, 100% 100%;
+  animation:gridDrift 28s linear infinite;
+}
+@keyframes gridDrift{
+  0%{background-position:0 0, 0 0, 0 0, 0 0}
+  100%{background-position:0 0, 32px 32px, 32px 32px, 0 0}
+}
+
+.login-bg-tools{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bg-tool{position:absolute;color:#94a3b8;opacity:0.065;filter:drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35))}
+.bg-tool-wrench{width:132px;height:132px;top:8%;left:6%;transform:rotate(-24deg);animation:floatToolA 16s ease-in-out infinite}
+.bg-tool-hammer{width:124px;height:124px;bottom:10%;right:7%;transform:rotate(22deg);animation:floatToolB 19s ease-in-out infinite}
+.bg-tool-drill{width:140px;height:140px;top:14%;right:10%;transform:rotate(14deg);animation:floatToolC 21s ease-in-out infinite}
+.bg-tool-gear{width:118px;height:118px;bottom:12%;left:9%;transform:rotate(0deg);animation:spinSlow 36s linear infinite}
+.bg-tool-square{width:112px;height:112px;top:52%;left:3.5%;transform:rotate(-12deg);animation:floatToolB 18s ease-in-out infinite}
+.bg-tool-caliper{width:116px;height:116px;top:48%;right:4%;transform:rotate(18deg);animation:floatToolA 20s ease-in-out infinite}
+
+@keyframes floatToolA{0%,100%{transform:translate(0,0) rotate(-24deg)}50%{transform:translate(8px,-12px) rotate(-19deg)}}
+@keyframes floatToolB{0%,100%{transform:translate(0,0) rotate(22deg)}50%{transform:translate(-10px,-10px) rotate(17deg)}}
+@keyframes floatToolC{0%,100%{transform:translate(0,0) rotate(14deg)}50%{transform:translate(-8px,11px) rotate(19deg)}}
+@keyframes spinSlow{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+@media (max-width: 640px){
+  .bg-tool{opacity:0.05}
+  .bg-tool-wrench,.bg-tool-hammer{width:92px;height:92px}
+  .bg-tool-drill,.bg-tool-gear,.bg-tool-square,.bg-tool-caliper{display:none}
+}
+
+.login-box{
+  position:relative;z-index:1;width:100%;max-width:420px;
+  background:var(--surface);border:1px solid rgba(148, 163, 184, 0.35);
+  border-radius:14px;overflow:hidden;box-shadow:0 24px 48px rgba(0, 0, 0, 0.48);
+}
+.login-top{
+  background:var(--primary);border-bottom:4px solid var(--accent-ind);
+  padding:1.25rem 1.75rem;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand-group{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:40px;height:40px;border-radius:9px;background:rgba(255,255,255,0.1);
+  border:1px solid rgba(255,255,255,0.2);color:var(--accent-ind);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.brand-text-wrap{display:flex;flex-direction:column}
+.login-logo{font-family:var(--font-head);font-size:18px;font-weight:800;color:#ffffff;letter-spacing:-0.3px;line-height:1.15}
+.login-subtitle{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.9px;color:#94a3b8;margin-top:2px}
+.online-badge{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;
+  color:#cbd5e1;background:rgba(9, 25, 41, 0.55);border:1px solid rgba(255,255,255,0.14);
+  padding:4px 9px;border-radius:6px;
+}
+.login-body{padding:1.65rem 1.85rem 2rem}
+
+.login-welcome{
+  text-align:center;background:var(--navy-dark);border:1px solid #1e3a5f;
+  border-radius:10px;padding:1.15rem 1rem;margin-bottom:1.5rem;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.45);
+}
+.welcome-top-row{
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(148, 163, 184, 0.16);padding-bottom:8px;margin-bottom:10px;
+}
+.welcome-greeting{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--accent-ind);text-transform:uppercase;letter-spacing:0.6px}
+.welcome-date{font-size:12px;color:#cbd5e1;text-transform:capitalize;font-weight:500}
+.login-clock{font-family:var(--font-mono);font-size:38px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1.05}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:1.1rem}
+.field label{font-size:12px;color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:0.4px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.field input{
+  width:100%;background:#ffffff;border:1.5px solid var(--border-strong);border-radius:9px;
+  color:var(--text);padding:12px 14px;outline:none;transition:all .18s;font-weight:500;
+}
+.field input.has-toggle{padding-right:44px}
+.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15, 41, 66, 0.14)}
+.pass-toggle{
+  position:absolute;right:8px;background:transparent;border:none;color:var(--muted);
+  padding:6px 8px;cursor:pointer;border-radius:6px;font-size:12px;font-weight:700;text-transform:uppercase;
+}
+.pass-toggle:hover{color:var(--primary);background:var(--surface2)}
+
+.btn{
+  width:100%;padding:14px 16px;border:none;border-radius:9px;font-weight:700;
+  font-size:14px;letter-spacing:0.3px;cursor:pointer;transition:all .18s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.985)}
+.btn-primary{
+  background:var(--primary);color:#fff;margin-top:.4rem;
+  border-bottom:3px solid var(--navy-dark);box-shadow:0 4px 12px rgba(15, 41, 66, 0.25);
+}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-sm{width:auto;padding:8px 13px;font-size:12px;border-radius:8px}
+
+.login-err{
+  background:var(--danger-bg);border-left:4px solid var(--danger);
+  color:var(--danger);border-radius:7px;padding:10px 12px;font-size:13px;
+  font-weight:600;margin-bottom:1.15rem;display:none;
+}
+
+/* ── HEADER SUPERIOR ────────────────────────────── */
+.header{
+  background:var(--primary);border-bottom:3px solid var(--accent-ind);
+  padding:12px 20px;padding-top:max(12px, env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(9, 25, 41, 0.2);
+}
+.header-left{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:40px;height:40px;border-radius:8px;background:var(--navy-dark);
+  border:1.5px solid rgba(245, 158, 11, 0.65);color:var(--accent-ind);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:800;font-size:16px;
+}
+.header-info{display:flex;flex-direction:column}
+.header-name{font-family:var(--font-head);font-weight:700;font-size:15px;color:#ffffff;line-height:1.2}
+.header-role{font-size:12px;color:#cbd5e1;text-transform:capitalize}
+.btn-logout{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);
+  color:#ffffff;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.4px;cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.btn-logout:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+
+/* ── EMPLEADO ───────────────────────────────────── */
+.emp-body{flex:1;padding:1.35rem 1.15rem 2.5rem;overflow-y:auto;max-width:540px;margin:0 auto;width:100%}
+
+/* Banner aviso biométrico */
+.face-alert{
+  background:var(--warn-bg);border:1.5px solid #f59e0b;border-left:6px solid var(--warn);
+  border-radius:10px;padding:1rem;margin-bottom:1.2rem;display:none;
+  align-items:center;justify-content:space-between;gap:12px;
+}
+.face-alert-text{font-size:13px;color:var(--text);font-weight:600}
+.face-alert-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+
+.hero-clock{
+  background:var(--navy-dark);border:1px solid #1e3a5f;border-top:4px solid var(--accent-ind);
+  border-radius:var(--radius);padding:1.35rem 1.25rem;margin-bottom:1.35rem;text-align:center;
+  box-shadow:var(--shadow-md);
+}
+.clock-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#94a3b8;margin-bottom:.25rem}
+.clock-time{font-family:var(--font-mono);font-size:38px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1.1}
+.status-pill{
+  display:inline-flex;align-items:center;gap:8px;margin-top:.85rem;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);
+  padding:6px 14px;border-radius:6px;font-size:12px;color:#cbd5e1;font-weight:500;
+}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#64748b;flex-shrink:0}
+.status-dot.in{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.6)}
+.status-dot.lunch{background:var(--accent-ind);box-shadow:0 0 8px rgba(245,158,11,0.6)}
+.status-text strong{color:#ffffff;font-weight:700}
+
+.check-grid{display:grid;gap:.85rem;margin-bottom:1.75rem}
+.check-card{
+  background:var(--surface);border:1.5px solid var(--border);border-left-width:6px;
+  border-radius:10px;padding:1.1rem 1.2rem;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);
+}
+#card-entrada{border-left-color:var(--success)}
+#card-comida{border-left-color:var(--accent-ind)}
+#card-salida{border-left-color:var(--danger)}
+.check-card:hover:not(.disabled){border-color:var(--primary);border-left-width:6px;transform:translateY(-2px);box-shadow:var(--shadow-md)}
+#card-entrada:hover:not(.disabled){border-left-color:var(--success)}
+#card-comida:hover:not(.disabled){border-left-color:var(--accent-ind)}
+#card-salida:hover:not(.disabled){border-left-color:var(--danger)}
+.check-card.disabled{opacity:.52;cursor:not-allowed;background:var(--surface2);border-color:var(--border);border-left-color:#94a3b8 !important;box-shadow:none;pointer-events:none}
+.check-icon{width:48px;height:48px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;font-weight:800}
+.icon-entrada{background:var(--success-bg);color:var(--success);border:1px solid #bbf7d0}
+.icon-comida{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+.icon-salida{background:var(--danger-bg);color:var(--danger);border:1px solid #fecaca}
+.check-info{flex:1}
+.check-title{font-family:var(--font-head);font-weight:700;font-size:16px;margin-bottom:2px;color:var(--text)}
+.check-desc{font-size:12px;color:var(--muted);font-weight:500}
+.check-time{font-family:var(--font-mono);font-size:11px;color:var(--primary);font-weight:700;margin-top:4px}
+.check-arrow{color:var(--primary);font-size:22px;font-weight:700;transition:transform .18s}
+
+.section-title{
+  font-family:var(--font-head);font-size:12px;font-weight:800;text-transform:uppercase;
+  letter-spacing:0.9px;margin-bottom:.75rem;color:var(--primary);display:flex;align-items:center;gap:8px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border-strong);opacity:0.5}
+.hist-list{display:flex;flex-direction:column;gap:.55rem}
+.hist-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  padding:.8rem 1rem;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:var(--shadow-sm);
+}
+.hist-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;
+}
+.hist-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge-entrada{background:var(--success-bg);color:var(--success)}
+.badge-comida{background:var(--warn-bg);color:var(--warn)}
+.badge-salida{background:var(--danger-bg);color:var(--danger)}
+.hist-hora{font-family:var(--font-mono);color:var(--primary);font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
+.empty-state{
+  text-align:center;color:var(--muted);font-size:13px;font-weight:500;
+  padding:1.65rem 1rem;background:rgba(255,255,255,0.65);border:1.5px dashed var(--border-strong);border-radius:10px;
+}
+
+/* ── MODAL CÁMARA Y RECONOCIMIENTO FACIAL ───────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(9, 25, 41, 0.78);backdrop-filter:blur(4px);
+  z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border-top:4px solid var(--accent-ind);
+  border-radius:16px 16px 0 0;width:100%;max-width:450px;
+  padding:1.4rem 1.4rem 1.85rem;box-shadow:var(--shadow-md);
+  animation:slideUp .25s cubic-bezier(.16,1,.3,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:var(--font-head);font-weight:800;font-size:18px;color:var(--primary);margin-bottom:.2rem;text-transform:uppercase}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:1rem;font-weight:500}
+
+.cam-wrap{
+  position:relative;border-radius:10px;overflow:hidden;background:var(--navy-dark);
+  margin-bottom:.85rem;aspect-ratio:4/3;border:2px solid var(--primary);
+}
+#video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+#canvas{display:none}
+#foto-preview{width:100%;height:100%;object-fit:cover;display:none}
+.face-guide{
+  position:absolute;inset:14% 26%;border:2.5px dashed rgba(245, 158, 11, 0.85);
+  border-radius:50%;pointer-events:none;transition:border-color .2s;
+}
+.face-guide.verified{border-color:#22c55e;border-style:solid;box-shadow:0 0 20px rgba(34,197,94,0.4)}
+.face-guide.rejected{border-color:#ef4444;border-style:solid}
+
+.cam-btn{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
+  width:62px;height:62px;border-radius:50%;border:4px solid #fff;
+  background:rgba(15, 41, 66, 0.8);cursor:pointer;backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  transition:transform .12s;box-shadow:0 4px 16px rgba(0,0,0,.45);
+}
+.cam-btn:disabled{opacity:0.45;cursor:not-allowed}
+.cam-btn:active:not(:disabled){transform:translateX(-50%) scale(.9)}
+.retake-btn{
+  position:absolute;top:12px;right:12px;background:var(--navy-dark);
+  border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:7px;
+  padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;display:none;
+}
+
+/* Filas de estado (Biometría + GPS) */
+.status-row{
+  display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);font-weight:600;
+  background:var(--surface2);border:1.5px solid var(--border);
+  padding:9px 13px;border-radius:8px;margin-bottom:.65rem;
+}
+.status-row:last-of-type{margin-bottom:1.1rem}
+.s-dot{width:10px;height:10px;border-radius:50%;background:var(--accent-ind);flex-shrink:0}
+.s-dot.ok{background:var(--success)}
+.s-dot.err{background:var(--danger)}
+
+.modal-actions{display:flex;gap:.75rem}
+.btn-cancel{flex:1;background:var(--surface2);color:var(--text);border:1.5px solid var(--border-strong)}
+.btn-cancel:hover{background:#e2e8f0}
+.btn-confirm{flex:2;background:var(--primary);color:#fff;border-bottom:3px solid var(--navy-dark)}
+.btn-confirm:hover:not(:disabled){background:var(--primary-hover)}
+.btn-confirm:disabled{opacity:.42;cursor:not-allowed}
+
+/* ── TOAST ──────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:max(1.5rem, env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%) translateY(120px);background:var(--navy-dark);color:#fff;
+  border-left:4px solid var(--accent-ind);padding:12px 20px;border-radius:8px;
+  font-size:13px;font-weight:600;z-index:200;transition:transform .32s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;max-width:92vw;text-align:center;box-shadow:var(--shadow-md);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--primary);border-left-color:#22c55e}
+.toast.error{background:var(--danger);border-left-color:#fecaca}
+
+/* ── ADMIN ──────────────────────────────────────── */
+.admin-body{flex:1;padding:1.5rem 1.25rem 3rem;overflow-y:auto}
+.admin-tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.tab-btn{
+  padding:10px 16px;border-radius:9px;border:1.5px solid var(--border-strong);
+  background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;
+}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-bottom:1.25rem}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--primary);
+  border-radius:10px;padding:1.1rem 1rem;text-align:center;box-shadow:var(--shadow-sm);
+}
+.stat-card:nth-child(2){border-top-color:var(--accent-ind)}
+.stat-num{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--primary)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+
+.admin-toolbar{
+  display:flex;gap:.65rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center;
+  background:var(--surface);border:1px solid var(--border);padding:.85rem;border-radius:10px;box-shadow:var(--shadow-sm);
+}
+.admin-toolbar input[type=date]{
+  background:#fff;border:1.5px solid var(--border-strong);border-radius:8px;
+  color:var(--text);padding:8px 12px;font-size:13px;font-weight:600;outline:none;
+}
+.btn-excel{background:var(--success);color:#fff}
+.btn-excel:hover{background:#166534}
+.btn-refresh{background:var(--surface2);color:var(--primary);border:1.5px solid var(--border-strong);margin-left:auto}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+thead{background:var(--primary);color:#ffffff}
+th{text-align:left;padding:13px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#e2e8f0;white-space:nowrap}
+td{padding:12px 16px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#eef2f6}
+.foto-link{
+  display:inline-flex;align-items:center;gap:5px;color:var(--primary);font-size:12px;font-weight:700;
+  text-decoration:none;background:var(--surface2);border:1px solid var(--border-strong);
+  padding:5px 10px;border-radius:6px;transition:all .15s;cursor:pointer;
+}
+.foto-link:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.loading{text-align:center;color:var(--muted);padding:2.5rem;font-size:14px;font-weight:500}
+.coord{font-family:var(--font-mono);font-size:10px;color:var(--muted);display:block;margin-top:3px}
+
+/* ── SPINNER ─────────────────────────────────────── */
+.spinner{
+  width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);
+  border-top-color:currentColor;border-radius:50%;
+  animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;
+}
+.loading .spinner{border-color:rgba(15,41,66,.2);border-top-color:var(--primary)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(min-width:600px){
+  .modal{border-radius:14px;margin-bottom:2rem}
+  .modal-overlay{align-items:center}
+  .admin-body{max-width:1020px;margin:0 auto;width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     PANTALLA: LOGIN
+════════════════════════════════════════════════ -->
+<section id="screen-login" class="screen active">
+  <div class="login-bg-tools" aria-hidden="true">
+    <svg class="bg-tool bg-tool-wrench" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M39.5 11.5a11 11 0 0 0-14.2 14.2L11 40a5.6 5.6 0 0 0 8 8l14.3-14.3a11 11 0 0 0 14.2-14.2l-6.6 6.6-5.6-5.6 6.2-9z"/>
+    </svg>
+    <svg class="bg-tool bg-tool-hammer" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M34 14l15 15-5 5-5-5-22 22a4.2 4.2 0 0 1-6-6l22-22-5-5 5-5z"/>
+      <path d="M25 13h13l4 4H21l4-4z"/>
+    </svg>
+    <svg class="bg-tool bg-tool-drill" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 22h28l6 5v10l-6 5H28l-4 13H15l3-13h-8V22z"/>
+      <path d="M44 28h12M44 36h12"/>
+    </svg>
+    <svg class="bg-tool bg-tool-gear" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="32" r="9"/>
+      <path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.2 4.2M44.8 44.8L49 49M49 15l-4.2 4.2M19.2 44.8L15 49"/>
+    </svg>
+    <svg class="bg-tool bg-tool-square" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 12v38h38L14 12z"/><path d="M22 30h12v12"/>
+    </svg>
+    <svg class="bg-tool bg-tool-caliper" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 16h44v10H24l-4 6h-10V16z"/><path d="M20 32v16M28 26v14M36 26v10M44 26v14"/>
+    </svg>
+  </div>
+
+  <div class="login-box">
+    <div class="login-top">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+        </div>
+        <div class="brand-text-wrap">
+          <div class="login-logo">Control de Asistencia</div>
+          <div class="login-subtitle">Fuerza de Ventas · Biométrico</div>
+        </div>
+      </div>
+      <span class="online-badge">Acceso</span>
+    </div>
+
+    <div class="login-body">
+      <div class="login-welcome">
+        <div class="welcome-top-row">
+          <div class="welcome-greeting" id="login-saludo">Bienvenido</div>
+          <div class="welcome-date" id="login-fecha">—</div>
+        </div>
+        <div class="login-clock" id="login-reloj">00:00:00</div>
+      </div>
+
+      <div id="login-err" class="login-err"></div>
+      <div class="field">
+        <label for="inp-email">Correo electrónico</label>
+        <div class="input-wrap">
+          <input id="inp-email" type="email" placeholder="nombre@empresa.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label for="inp-pass">Contraseña</label>
+        <div class="input-wrap">
+          <input id="inp-pass" class="has-toggle" type="password" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pass-toggle" id="btn-toggle-pass" tabindex="-1">Ver</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-login">Iniciar sesión</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PANTALLA: EMPLEADO
+════════════════════════════════════════════════ -->
+<section id="screen-empleado" class="screen">
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar" id="emp-avatar">E</div>
+      <div class="header-info">
+        <span class="header-name" id="emp-nombre">—</span>
+        <span class="header-role" id="emp-fecha">—</span>
+      </div>
+    </div>
+    <button class="btn-logout" id="btn-logout-emp">Salir</button>
+  </div>
+
+  <div class="emp-body">
+    <!-- Alerta si el empleado aún no tiene rostro registrado -->
+    <div class="face-alert" id="face-alert">
+      <div>
+        <div class="face-alert-text">⚠️ Rostro sin registrar</div>
+        <div class="face-alert-sub">Registra tu rostro una sola vez para habilitar las checadas.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="margin:0" onclick="abrirModalEnrolamiento()">Registrar cara</button>
+    </div>
+
+    <div class="hero-clock">
+      <div class="clock-label">Reloj Checador · Validación Facial</div>
+      <div class="clock-time" id="reloj-vivo">00:00:00</div>
+      <div class="status-pill">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-text" id="status-text">Sin registros hoy</span>
+      </div>
+    </div>
+
+    <div class="check-grid">
+      <div class="check-card" id="card-entrada" onclick="abrirModal('Entrada')">
+        <div class="check-icon icon-entrada">↗</div>
+        <div class="check-info">
+          <div class="check-title">Entrada</div>
+          <div class="check-desc">Registrar inicio de jornada</div>
+          <div class="check-time" id="time-entrada"></div>
+        </div>
+        <span class="check-arrow">›</span>
+      </div>
+      <div class="check-card disabled" id="card-comida" onclick="abrirModal('Comida')">
+        <div class="check-icon icon-comida">◉</div>
+        <div class="check-info">
+          <div class="check-title" id="title-comida">Hora de comida</div>
+          <div class="check-desc" id="desc-comida">Registrar salida a comer</div>
+          <div class="check-time" id="time-comida"></div>
+        </div>
+        <span class="check-arrow">›</span>
+      </div>
+      <div class="check-card disabled" id="card-salida" onclick="abrirModal('Salida')">
+        <div class="check-icon icon-salida">↙</div>
+        <div class="check-info">
+          <div class="check-title">Salida</div>
+          <div class="check-desc">Registrar fin de jornada</div>
+          <div class="check-time" id="time-salida"></div>
+        </div>
+        <span class="check-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="section-title">Bitácora de hoy</div>
+    <div id="hist-list" class="hist-list">
+      <div class="empty-state">Aún no hay registros hoy</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PANTALLA: ADMIN
+════════════════════════════════════════════════ -->
+<section id="screen-admin" class="screen">
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar">A</div>
+      <div class="header-info">
+        <span class="header-name">Panel de Administración</span>
+        <span class="header-role" id="admin-nombre">—</span>
+      </div>
+    </div>
+    <button class="btn-logout" id="btn-logout-admin">Salir</button>
+  </div>
+
+  <div class="admin-body">
+    <!-- Pestañas de navegación -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" id="tab-btn-registros" onclick="cambiarTabAdmin('registros')">📋 Registros de Asistencia</button>
+      <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Rostros</button>
+    </div>
+
+    <!-- VISTA 1: REGISTROS -->
+    <div id="admin-view-registros">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="st-total">—</div><div class="stat-lbl">Registros</div></div>
+        <div class="stat-card"><div class="stat-num" id="st-hoy">—</div><div class="stat-lbl">Hoy</div></div>
+        <div class="stat-card"><div class="stat-num" id="st-emp">—</div><div class="stat-lbl">Personal</div></div>
+      </div>
+
+      <div class="admin-toolbar">
+        <input type="date" id="fil-inicio" title="Desde">
+        <input type="date" id="fil-fin" title="Hasta">
+        <button class="btn btn-sm btn-refresh" id="btn-refresh">↻ Actualizar</button>
+        <button class="btn btn-sm btn-excel" id="btn-excel">⬇ Exportar Excel</button>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Movimiento</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Ubicación</th>
+                <th>Evidencia / Match</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody">
+              <tr><td colspan="6" class="loading">Cargando registros…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 2: PERSONAL Y REGISTRO DE ROSTROS -->
+    <div id="admin-view-usuarios" style="display:none">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Biometría Facial</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <tr><td colspan="5" class="loading">Cargando personal…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Input oculto para subir foto desde archivo en Admin -->
+<input type="file" id="inp-foto-archivo" accept="image/*" style="display:none">
+
+<!-- ═══════════════════════════════════════════════
+     MODAL: CAPTURA Y VALIDACIÓN FACIAL
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Registrar entrada</div>
+    <div class="modal-sub" id="modal-sub">Encuadra tu rostro dentro de la guía para verificar tu identidad</div>
+
+    <div class="cam-wrap">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="face-guide" id="face-guide"></div>
+      <canvas id="canvas"></canvas>
+      <img id="foto-preview" alt="Foto capturada">
+      <button class="cam-btn" id="btn-capturar" title="Tomar y verificar foto">📷</button>
+      <button class="retake-btn" id="btn-retomar">↺ Retomar</button>
+    </div>
+
+    <!-- Estado Reconocimiento Facial -->
+    <div class="status-row">
+      <span class="s-dot" id="face-dot"></span>
+      <span id="face-text">Preparando cámara e IA facial…</span>
+    </div>
+
+    <!-- Estado GPS -->
+    <div class="status-row" id="gps-row">
+      <span class="s-dot" id="gps-dot"></span>
+      <span id="gps-text">Obteniendo ubicación…</span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-confirm" id="btn-confirmar" disabled>Confirmar checada</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIGURACIÓN
+// ══════════════════════════════════════════════
+const API_URL = 'https://script.google.com/macros/s/AKfycbzt44QkdF7DUZkCV2NmvguyqzRb_MEuI-ps_i82UMigjkH36WgdT9sBommYmMZhCNZS/exec';
+const MODELS_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
+const UMBRAL_DISTANCIA = 0.52; // Menor = más estricto (0.50 - 0.55 es óptimo)
+
+// ══════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════
+let sesion = null;
+let modoModal = 'checar'; // 'checar' | 'enrolar'
+let emailEnrolar = null;
+let tipoPendiente = null;
+let fotoB64 = null;
+let coords  = null;
+let stream  = null;
+let registrosHoy = [];
+
+// Estado IA Facial
+let modelosCargados = false;
+let cargandoModelos = null;
+let rostroVerificado = false;
+let similitudActual  = 0;
+let descriptorNuevo  = null;
+
+// ══════════════════════════════════════════════
+// CARGA DE MODELOS DE RECONOCIMIENTO FACIAL
+// ══════════════════════════════════════════════
+async function asegurarModelosIA() {
+  if (modelosCargados) return true;
+  if (cargandoModelos) return cargandoModelos;
+
+  cargandoModelos = (async () => {
+    // Esperar a que el script defer de face-api.js termine de cargar
+    let intentos = 0;
+    while (typeof faceapi === 'undefined' && intentos < 50) {
+      await new Promise(r => setTimeout(r, 150));
+      intentos++;
+    }
+    if (typeof faceapi === 'undefined') {
+      throw new Error('No se pudo cargar la librería de reconocimiento facial.');
+    }
+
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODELS_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODELS_URL)
+    ]);
+    modelosCargados = true;
+    return true;
+  })();
+
+  return cargandoModelos;
+}
+
+// ══════════════════════════════════════════════
+// HELPERS Y RELOJ
+// ══════════════════════════════════════════════
+function $(id){ return document.getElementById(id) }
+
+function esc(str){
+  return String(str ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function fechaHoy(){
+  return new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function actualizarRelojYSaludo(){
+  const ahora = new Date();
+  const h = ahora.getHours();
+  const horaStr = ahora.toLocaleTimeString('es-MX', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  });
+
+  if ($('reloj-vivo'))  $('reloj-vivo').textContent = horaStr;
+  if ($('login-reloj')) $('login-reloj').textContent = horaStr;
+  if ($('login-saludo')){
+    $('login-saludo').textContent = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+  }
+  if ($('login-fecha')) $('login-fecha').textContent = fechaHoy();
+}
+setInterval(actualizarRelojYSaludo, 1000);
+actualizarRelojYSaludo();
+
+$('btn-toggle-pass').addEventListener('click', () => {
+  const inp = $('inp-pass');
+  const btn = $('btn-toggle-pass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? 'Ver' : 'Ocultar';
+});
+
+function mostrarPantalla(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function toast(msg, tipo='ok', ms=3200){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + tipo + ' show';
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function hoyISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+async function api(body){
+  const payload = { ...body };
+  if (sesion && sesion.token && !payload.token){
+    payload.token = sesion.token;
+  }
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(payload) });
+  const data = await r.json();
+
+  if (!data.ok && data.error && data.error.includes('Sesión inválida') && sesion){
+    toast('Tu sesión expiró. Inicia sesión de nuevo.', 'error');
+    cerrarSesion();
+  }
+  return data;
+}
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+$('btn-login').addEventListener('click', async () => {
+  const email = $('inp-email').value.trim();
+  const pass  = $('inp-pass').value;
+  const err   = $('login-err');
+  err.style.display = 'none';
+
+  if (!email || !pass){ err.textContent='Ingresa correo y contraseña'; err.style.display='block'; return; }
+
+  $('btn-login').innerHTML = '<span class="spinner"></span>';
+  $('btn-login').disabled  = true;
+
+  try {
+    const res = await api({ action:'login', email, password:pass });
+    if (res.ok){
+      sesion = {
+        email:             res.email || email,
+        nombre:            res.nombre,
+        rol:               res.rol,
+        token:             res.token,
+        tieneRostro:       Boolean(res.tieneRostro),
+        descriptor_facial: res.descriptor_facial || null
+      };
+      localStorage.setItem('sesion', JSON.stringify(sesion));
+      iniciarSesion();
+    } else {
+      err.textContent = res.error || 'Error al iniciar sesión';
+      err.style.display = 'block';
+    }
+  } catch {
+    err.textContent = 'No se pudo conectar. Revisa la URL del servidor.';
+    err.style.display = 'block';
+  }
+
+  $('btn-login').innerHTML = 'Iniciar sesión';
+  $('btn-login').disabled  = false;
+});
+
+$('inp-pass').addEventListener('keydown', e => { if(e.key==='Enter') $('btn-login').click(); });
+
+function iniciarSesion(){
+  // Precargar modelos en segundo plano para que al abrir cámara sea instantáneo
+  asegurarModelosIA().catch(() => {});
+
+  const inicial = (sesion.nombre || sesion.email || 'U').charAt(0).toUpperCase();
+  if (sesion.rol === 'admin'){
+    $('admin-nombre').textContent = sesion.nombre;
+    mostrarPantalla('screen-admin');
+    inicializarFiltros();
+    cargarRegistros();
+  } else {
+    $('emp-avatar').textContent = inicial;
+    $('emp-nombre').textContent = sesion.nombre;
+    $('emp-fecha').textContent  = fechaHoy();
+    $('face-alert').style.display = sesion.tieneRostro ? 'none' : 'flex';
+    mostrarPantalla('screen-empleado');
+    cargarHistorialHoy();
+  }
+}
+
+function cerrarSesion(){
+  sesion = null; fotoB64 = null; coords = null; registrosHoy = [];
+  localStorage.removeItem('sesion');
+  cerrarModal();
+  mostrarPantalla('screen-login');
+}
+$('btn-logout-emp').addEventListener('click', cerrarSesion);
+$('btn-logout-admin').addEventListener('click', cerrarSesion);
+
+// ══════════════════════════════════════════════
+// HISTORIAL DEL DÍA (EMPLEADO)
+// ══════════════════════════════════════════════
+async function cargarHistorialHoy(){
+  try {
+    const res = await api({ action:'registros', fecha_inicio: hoyISO(), fecha_fin: hoyISO() });
+    if (res.ok){
+      const emailActual = String(sesion.email || '').trim().toLowerCase();
+      const hoyDDMMYYYY = hoyISO().split('-').reverse().join('/');
+      registrosHoy = (res.registros || []).filter(r => {
+        const fLimpia = String(r.fecha || '').replace("'", '').trim();
+        return String(r.email || '').trim().toLowerCase() === emailActual &&
+               (fLimpia === hoyDDMMYYYY || fLimpia === hoyISO());
+      }).reverse();
+      actualizarUIEmpleado();
+    }
+  } catch {}
+}
+
+function actualizarUIEmpleado(){
+  const tipos = registrosHoy.map(r => String(r.tipo || '').trim());
+  const tiene = t => tipos.includes(t);
+
+  const enComida = tiene('Inicio Comida') && !tiene('Fin Comida');
+  const comidaTerminada = tiene('Fin Comida') || tiene('Comida');
+
+  const dot = $('status-dot');
+  const txt = $('status-text');
+  if (tiene('Salida')){
+    dot.className='status-dot'; txt.innerHTML='Jornada <strong>completada</strong> hoy';
+  } else if (enComida){
+    dot.className='status-dot lunch'; txt.innerHTML='En <strong>hora de comida</strong>';
+  } else if (tiene('Entrada')){
+    dot.className='status-dot in'; txt.innerHTML='Jornada <strong>en curso</strong>';
+  } else {
+    dot.className='status-dot'; txt.innerHTML='Sin registros hoy';
+  }
+
+  const setCard = (id, enabled) => {
+    const card = $(id);
+    card.classList.toggle('disabled', !enabled);
+    card.style.pointerEvents = enabled ? 'auto' : 'none';
+  };
+
+  const regEntrada = registrosHoy.find(r => r.tipo === 'Entrada');
+  setCard('card-entrada', !tiene('Entrada'));
+  $('time-entrada').textContent = regEntrada ? ('REGISTRADO: ' + (regEntrada.hora || '').replace("'", '')) : '';
+
+  const regIniComida = registrosHoy.find(r => r.tipo === 'Inicio Comida');
+  const regFinComida = registrosHoy.find(r => r.tipo === 'Fin Comida' || r.tipo === 'Comida');
+  const puedeComida  = tiene('Entrada') && !comidaTerminada && !tiene('Salida');
+  setCard('card-comida', puedeComida);
+
+  if (enComida){
+    $('title-comida').textContent = 'Regresar de comida';
+    $('desc-comida').textContent  = 'Registrar fin de hora de comida';
+    $('time-comida').textContent  = 'INICIO: ' + (regIniComida.hora || '').replace("'", '');
+  } else if (regFinComida){
+    $('title-comida').textContent = 'Hora de comida';
+    $('desc-comida').textContent  = 'Comida completada';
+    $('time-comida').textContent  = regIniComida
+      ? `${(regIniComida.hora||'').replace("'",'')} — ${(regFinComida.hora||'').replace("'",'')}`
+      : `REGISTRADO: ${(regFinComida.hora||'').replace("'",'')}`;
+  } else {
+    $('title-comida').textContent = 'Hora de comida';
+    $('desc-comida').textContent  = 'Registrar salida a comer';
+    $('time-comida').textContent  = '';
+  }
+
+  const regSalida = registrosHoy.find(r => r.tipo === 'Salida');
+  setCard('card-salida', tiene('Entrada') && !enComida && !tiene('Salida'));
+  $('time-salida').textContent = regSalida ? ('REGISTRADO: ' + (regSalida.hora || '').replace("'", '')) : '';
+
+  const lista = $('hist-list');
+  if (!registrosHoy.length){
+    lista.innerHTML = '<div class="empty-state">Aún no hay registros hoy</div>';
+    return;
+  }
+  const badges = {
+    'Entrada':'badge-entrada', 'Comida':'badge-comida',
+    'Inicio Comida':'badge-comida', 'Fin Comida':'badge-comida', 'Salida':'badge-salida'
+  };
+  lista.innerHTML = registrosHoy.map(r => `
+    <div class="hist-item">
+      <span class="hist-badge ${badges[r.tipo]||''}">${esc(r.tipo)}</span>
+      <span style="color:var(--muted);font-size:12px;font-weight:500">
+        ${r.similitud_facial ? '🛡️ ' + esc(r.similitud_facial) : '📍 Verificado'}
+      </span>
+      <span class="hist-hora">${esc((r.hora||'').replace("'", ''))}</span>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// MODALES: CHECADA Y ENROLAMIENTO FACIAL
+// ══════════════════════════════════════════════
+async function abrirModal(tipo){
+  const card = { Entrada:'card-entrada', Comida:'card-comida', Salida:'card-salida' }[tipo];
+  if ($(card).classList.contains('disabled')) return;
+
+  if (!sesion.tieneRostro || !sesion.descriptor_facial){
+    toast('Primero debes registrar tu rostro para poder checar.', 'error');
+    abrirModalEnrolamiento();
+    return;
+  }
+
+  modoModal = 'checar';
+  tipoPendiente = tipo;
+  emailEnrolar = null;
+
+  let tituloModal = 'Registrar ' + tipo.toLowerCase();
+  if (tipo === 'Comida'){
+    const yaInicio = registrosHoy.some(r => r.tipo === 'Inicio Comida');
+    tituloModal = yaInicio ? 'Registrar fin de comida' : 'Registrar inicio de comida';
+  }
+  $('modal-title').textContent = tituloModal;
+  $('modal-sub').textContent   = 'Encuadra tu rostro y toma la foto para validar tu identidad';
+  $('btn-confirmar').textContent = 'Confirmar checada';
+  $('gps-row').style.display = 'flex';
+
+  prepararModalCamara();
+  obtenerUbicacion();
+}
+
+function abrirModalEnrolamiento(emailObjetivo = null, nombreObjetivo = null){
+  modoModal = 'enrolar';
+  emailEnrolar = emailObjetivo || sesion.email;
+  tipoPendiente = null;
+
+  $('modal-title').textContent = nombreObjetivo ? `Registrar rostro · ${nombreObjetivo}` : 'Registrar mi rostro';
+  $('modal-sub').textContent   = 'Mira de frente con buena iluminación y sin lentes oscuros';
+  $('btn-confirmar').textContent = 'Guardar registro facial';
+  $('gps-row').style.display = 'none';
+  coords = { lat: 0, lng: 0 };
+
+  prepararModalCamara();
+}
+
+async function prepararModalCamara(){
+  fotoB64 = null;
+  rostroVerificado = false;
+  similitudActual = 0;
+  descriptorNuevo = null;
+
+  $('modal').classList.add('open');
+  $('btn-confirmar').disabled = true;
+  $('btn-capturar').disabled  = true;
+
+  $('face-dot').className = 's-dot';
+  $('face-text').textContent = 'Cargando modelos de reconocimiento facial…';
+  $('face-guide').className = 'face-guide';
+
+  $('foto-preview').style.display = 'none';
+  $('video').style.display        = 'block';
+  $('face-guide').style.display   = 'block';
+  $('btn-capturar').style.display = 'flex';
+  $('btn-retomar').style.display  = 'none';
+
+  await iniciarCamara();
+  try {
+    await asegurarModelosIA();
+    $('face-dot').className = 's-dot ok';
+    $('face-text').textContent = 'IA lista. Encuadra tu rostro y presiona la cámara.';
+    $('btn-capturar').disabled = false;
+  } catch (err) {
+    $('face-dot').className = 's-dot err';
+    $('face-text').textContent = err.message;
+  }
+}
+
+function cerrarModal(){
+  $('modal').classList.remove('open');
+  detenerCamara();
+  tipoPendiente = null; fotoB64 = null; coords = null;
+  rostroVerificado = false; descriptorNuevo = null;
+}
+
+async function iniciarCamara(){
+  try {
+    detenerCamara();
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width:{ideal:640}, height:{ideal:480} },
+      audio: false
+    });
+    $('video').srcObject = stream;
+  } catch(e){
+    toast('No se pudo acceder a la cámara: ' + e.message, 'error');
+  }
+}
+
+function detenerCamara(){
+  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+
+// ── CAPTURA Y PROCESAMIENTO BIOMÉTRICO ───────
+$('btn-capturar').addEventListener('click', async () => {
+  const video   = $('video');
+  const canvas  = $('canvas');
+  const preview = $('foto-preview');
+
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, -canvas.width, 0);
+  ctx.restore();
+
+  fotoB64 = canvas.toDataURL('image/jpeg', 0.78);
+  preview.src = fotoB64;
+  preview.style.display = 'block';
+  video.style.display   = 'none';
+  $('btn-capturar').style.display = 'none';
+  $('btn-retomar').style.display  = 'block';
+  detenerCamara();
+
+  // Analizar rostro en la foto capturada
+  $('face-dot').className = 's-dot';
+  $('face-text').textContent = 'Analizando rasgos faciales…';
+
+  try {
+    const deteccion = await faceapi
+      .detectSingleFace(preview, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if (!deteccion) {
+      $('face-dot').className = 's-dot err';
+      $('face-text').textContent = 'No se detectó ningún rostro claro. Presiona "Retomar".';
+      $('face-guide').className = 'face-guide rejected';
+      rostroVerificado = false;
+      verificarListo();
+      return;
+    }
+
+    if (modoModal === 'enrolar') {
+      descriptorNuevo = Array.from(deteccion.descriptor);
+      rostroVerificado = true;
+      $('face-dot').className = 's-dot ok';
+      $('face-text').textContent = 'Rostro capturado con éxito. Ya puedes guardar.';
+      $('face-guide').className = 'face-guide verified';
+    } else {
+      // Comparar contra el descriptor guardado en Sheets
+      const vectorGuardado = new Float32Array(JSON.parse(sesion.descriptor_facial));
+      const distancia = faceapi.euclideanDistance(deteccion.descriptor, vectorGuardado);
+      const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - distancia) * 100)));
+
+      if (distancia <= UMBRAL_DISTANCIA) {
+        rostroVerificado = true;
+        similitudActual  = pctSimilitud;
+        $('face-dot').className = 's-dot ok';
+        $('face-text').textContent = `Identidad verificada (${pctSimilitud}% coincidencia)`;
+        $('face-guide').className = 'face-guide verified';
+      } else {
+        rostroVerificado = false;
+        $('face-dot').className = 's-dot err';
+        $('face-text').textContent = `El rostro no coincide (${pctSimilitud}%). Presiona "Retomar".`;
+        $('face-guide').className = 'face-guide rejected';
+      }
+    }
+  } catch (err) {
+    $('face-dot').className = 's-dot err';
+    $('face-text').textContent = 'Error al procesar rostro: ' + err.message;
+    rostroVerificado = false;
+  }
+
+  verificarListo();
+});
+
+$('btn-retomar').addEventListener('click', () => {
+  fotoB64 = null;
+  rostroVerificado = false;
+  descriptorNuevo = null;
+  $('foto-preview').style.display = 'none';
+  $('video').style.display        = 'block';
+  $('face-guide').style.display   = 'block';
+  $('face-guide').className       = 'face-guide';
+  $('btn-capturar').style.display = 'flex';
+  $('btn-retomar').style.display  = 'none';
+  $('face-dot').className = 's-dot ok';
+  $('face-text').textContent = 'Encuadra tu rostro y presiona la cámara.';
+  iniciarCamara();
+  verificarListo();
+});
+
+function obtenerUbicacion(){
+  if (!navigator.geolocation){
+    $('gps-dot').className = 's-dot err';
+    $('gps-text').textContent = 'GPS no disponible en este dispositivo';
+    coords = null;
+    verificarListo();
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      coords = { lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) };
+      $('gps-dot').className = 's-dot ok';
+      $('gps-text').textContent = `Ubicación verificada (±${Math.round(pos.coords.accuracy)} m)`;
+      verificarListo();
+    },
+    () => {
+      $('gps-dot').className = 's-dot err';
+      $('gps-text').textContent = 'Activa el GPS para poder checar';
+      coords = null;
+      verificarListo();
+    },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+}
+
+function verificarListo(){
+  if (modoModal === 'enrolar') {
+    $('btn-confirmar').disabled = !(fotoB64 && rostroVerificado && descriptorNuevo);
+  } else {
+    $('btn-confirmar').disabled = !(fotoB64 && rostroVerificado && coords);
+  }
+}
+
+$('btn-confirmar').addEventListener('click', async () => {
+  $('btn-confirmar').innerHTML = '<span class="spinner"></span>';
+  $('btn-confirmar').disabled  = true;
+
+  try {
+    if (modoModal === 'enrolar') {
+      const res = await api({
+        action: 'guardar_rostro',
+        email_objetivo: emailEnrolar,
+        descriptor: descriptorNuevo
+      });
+
+      if (res.ok) {
+        toast(res.mensaje || 'Rostro guardado correctamente', 'ok');
+        if (emailEnrolar === sesion.email) {
+          sesion.tieneRostro = true;
+          sesion.descriptor_facial = res.descriptor_facial;
+          localStorage.setItem('sesion', JSON.stringify(sesion));
+          $('face-alert').style.display = 'none';
+        }
+        cerrarModal();
+        if (sesion.rol === 'admin') cargarUsuariosAdmin();
+      } else {
+        toast(res.error || 'Error al guardar rostro', 'error');
+      }
+    } else {
+      const res = await api({
+        action:    'checar',
+        tipo:      tipoPendiente,
+        lat:       coords.lat,
+        lng:       coords.lng,
+        foto:      fotoB64,
+        similitud: similitudActual
+      });
+
+      if (res.ok){
+        toast(res.mensaje || 'Checada registrada', 'ok');
+        cerrarModal();
+        await cargarHistorialHoy();
+      } else {
+        toast(res.error || 'Error al registrar', 'error');
+      }
+    }
+  } catch {
+    toast('Sin conexión. Intenta de nuevo.', 'error');
+  }
+
+  $('btn-confirmar').innerHTML = modoModal === 'enrolar' ? 'Guardar registro facial' : 'Confirmar checada';
+  verificarListo();
+});
+
+// ══════════════════════════════════════════════
+// ADMIN — PESTAÑAS, REGISTROS Y ENROLAMIENTO
+// ══════════════════════════════════════════════
+function cambiarTabAdmin(tab){
+  $('tab-btn-registros').classList.toggle('active', tab === 'registros');
+  $('tab-btn-usuarios').classList.toggle('active', tab === 'usuarios');
+  $('admin-view-registros').style.display = tab === 'registros' ? 'block' : 'none';
+  $('admin-view-usuarios').style.display  = tab === 'usuarios'  ? 'block' : 'none';
+  if (tab === 'usuarios') cargarUsuariosAdmin();
+}
+
+function inicializarFiltros(){
+  const hoy = hoyISO();
+  const hace7 = new Date(Date.now() - 7*86400000).toISOString().split('T')[0];
+  $('fil-inicio').value = hace7;
+  $('fil-fin').value    = hoy;
+}
+
+async function cargarRegistros(){
+  const tbody = $('admin-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Cargando…</td></tr>';
+
+  try {
+    const ini = $('fil-inicio').value;
+    const fin = $('fil-fin').value;
+    const res = await api({ action:'registros', fecha_inicio: ini, fecha_fin: fin });
+
+    if (!res.ok){
+      tbody.innerHTML = `<tr><td colspan="6" class="loading">${esc(res.error || 'Error al cargar')}</td></tr>`;
+      return;
+    }
+
+    const regs = res.registros || [];
+    const empleados = new Set(regs.map(r => r.email)).size;
+    const hoyCount  = regs.filter(r => {
+      const fLimpia = String(r.fecha||'').replace("'", '').trim();
+      const partes  = fLimpia.split('/');
+      const fISO    = partes.length===3 ? `${partes[2]}-${partes[1]}-${partes[0]}` : fLimpia;
+      return fISO === hoyISO();
+    }).length;
+
+    $('st-total').textContent = regs.length;
+    $('st-hoy').textContent   = hoyCount;
+    $('st-emp').textContent   = empleados;
+
+    if (!regs.length){
+      tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin registros en el período</td></tr>';
+      return;
+    }
+
+    const badgeClass = {
+      'Entrada':'badge-entrada', 'Comida':'badge-comida',
+      'Inicio Comida':'badge-comida', 'Fin Comida':'badge-comida', 'Salida':'badge-salida'
+    };
+    tbody.innerHTML = regs.map(r => `
+      <tr>
+        <td><strong>${esc(r.nombre||r.email)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.email)}</span></td>
+        <td><span class="hist-badge ${badgeClass[r.tipo]||''}">${esc(r.tipo||'—')}</span></td>
+        <td style="font-weight:500">${esc((r.fecha||'—').replace("'", ''))}</td>
+        <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</td>
+        <td>${r.latitud ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Mapa</a><span class="coord">${esc(r.latitud)}, ${esc(r.longitud)}</span>` : '—'}</td>
+        <td>
+          ${r.foto_url ? `<a href="${esc(r.foto_url)}" target="_blank" class="foto-link">📷 Foto</a>` : '—'}
+          ${r.similitud_facial ? `<span class="coord">Match: ${esc(r.similitud_facial)}</span>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin conexión</td></tr>';
+  }
+}
+
+async function cargarUsuariosAdmin(){
+  const tbody = $('admin-users-tbody');
+  tbody.innerHTML = '<tr><td colspan="5" class="loading"><span class="spinner"></span> Cargando personal…</td></tr>';
+
+  try {
+    const res = await api({ action:'usuarios' });
+    if (!res.ok){
+      tbody.innerHTML = `<tr><td colspan="5" class="loading">${esc(res.error)}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = (res.usuarios || []).map(u => `
+      <tr>
+        <td><strong>${esc(u.nombre)}</strong></td>
+        <td>${esc(u.email)}</td>
+        <td style="text-transform:capitalize">${esc(u.rol)}</td>
+        <td>
+          ${u.tieneRostro
+            ? '<span class="hist-badge badge-entrada">Registrado</span>'
+            : '<span class="hist-badge badge-salida">Pendiente</span>'}
+        </td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="foto-link" onclick="abrirModalEnrolamiento('${esc(u.email)}','${esc(u.nombre)}')">📷 Cámara</button>
+          <button class="foto-link" onclick="subirFotoParaUsuario('${esc(u.email)}')">📁 Subir foto</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="5" class="loading">Error al cargar usuarios</td></tr>';
+  }
+}
+
+// Subir fotografía desde galería/PC en el panel Admin
+let emailSubidaArchivo = null;
+function subirFotoParaUsuario(email){
+  emailSubidaArchivo = email;
+  $('inp-foto-archivo').value = '';
+  $('inp-foto-archivo').click();
+}
+
+$('inp-foto-archivo').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file || !emailSubidaArchivo) return;
+
+  toast('Procesando rostro de la imagen…', 'ok', 4000);
+  try {
+    await asegurarModelosIA();
+    const img = await faceapi.bufferToImage(file);
+    const deteccion = await faceapi
+      .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if (!deteccion) {
+      toast('No se detectó un rostro claro en esa imagen. Usa una foto de frente.', 'error', 4500);
+      return;
+    }
+
+    const res = await api({
+      action: 'guardar_rostro',
+      email_objetivo: emailSubidaArchivo,
+      descriptor: Array.from(deteccion.descriptor)
+    });
+
+    if (res.ok) {
+      toast('Rostro registrado correctamente', 'ok');
+      cargarUsuariosAdmin();
+    } else {
+      toast(res.error || 'Error al guardar', 'error');
+    }
+  } catch (err) {
+    toast('Error procesando imagen: ' + err.message, 'error');
+  }
+});
+
+$('btn-refresh').addEventListener('click', cargarRegistros);
+$('btn-excel').addEventListener('click', async () => {
+  toast('Generando archivo Excel…', 'ok');
+  const res = await api({ action:'export' });
+  if (res.ok && res.base64) {
+    const byteChars = atob(res.base64);
+    const byteNumbers = new Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+    const blob = new Blob([new Uint8Array(byteNumbers)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = res.filename || 'Asistencia.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } else {
+    toast(res.error || 'No se pudo descargar el Excel', 'error');
+  }
+});
+
+// ══════════════════════════════════════════════
+// PERSISTIR SESIÓN Y SERVICE WORKER
+// ══════════════════════════════════════════════
+(function(){
+  const saved = localStorage.getItem('sesion');
+  if (saved){
+    sesion = JSON.parse(saved);
+    if (!sesion.token){
+      localStorage.removeItem('sesion');
+      sesion = null;
+    } else {
+      iniciarSesion();
+    }
+  }
+})();
+
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
