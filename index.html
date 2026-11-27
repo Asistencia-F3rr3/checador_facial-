@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Checador">
 <link rel="manifest" href="manifest.json">
-<title>Checador Biométrico · Kiosco</title>
+<title>Checador Biométrico · Kiosco Automático</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -114,7 +114,6 @@ input,button{font-family:inherit;font-size:inherit}
 .dot.warn{background:var(--accent-ind)}
 .dot.err{background:#ef4444}
 
-/* Botón gigante para iniciar reconocimiento facial */
 .btn-scan-hero{
   width:100%;padding:1.45rem 1.5rem;border:none;border-radius:14px;
   background:var(--primary);color:#ffffff;border-bottom:4px solid var(--navy-dark);
@@ -195,14 +194,21 @@ input,button{font-family:inherit;font-size:inherit}
 #canvas{display:none}
 #foto-preview{width:100%;height:100%;object-fit:cover;display:none}
 .face-guide{
-  position:absolute;inset:14% 26%;border:2.5px dashed rgba(245, 158, 11, 0.85);
-  border-radius:50%;pointer-events:none;
+  position:absolute;inset:14% 26%;border:3px dashed rgba(245, 158, 11, 0.85);
+  border-radius:50%;pointer-events:none;transition:all .2s ease;
 }
+.face-guide.scanning{animation:pulseGuide 1.4s infinite}
+.face-guide.verified{border-color:#22c55e;border-style:solid;box-shadow:0 0 24px rgba(34,197,94,0.65);animation:none}
+@keyframes pulseGuide{
+  0%,100%{transform:scale(1);border-color:rgba(245,158,11,0.85)}
+  50%{transform:scale(1.03);border-color:#38bdf8}
+}
+
 .cam-btn{
   position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
-  width:64px;height:64px;border-radius:50%;border:4px solid #fff;
-  background:rgba(15, 41, 66, 0.85);cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:24px;
+  width:60px;height:60px;border-radius:50%;border:3px solid #fff;
+  background:rgba(15, 41, 66, 0.82);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
   box-shadow:0 4px 16px rgba(0,0,0,.45);
 }
 .cam-btn:disabled{opacity:0.45;cursor:not-allowed}
@@ -313,7 +319,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
       <div class="header-info">
         <span class="header-name">Control de Asistencia</span>
-        <span class="header-role">Terminal Biométrica</span>
+        <span class="header-role">Terminal Biométrica Automática</span>
       </div>
     </div>
     <button class="btn-header" onclick="abrirLoginAdmin()">🔒 Admin</button>
@@ -332,7 +338,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
     </div>
 
-    <!-- Paso 1: Botón para escanear rostro -->
+    <!-- Paso 1: Botón para abrir escáner facial automático -->
     <div id="kiosk-step-scan">
       <button class="btn-scan-hero" id="btn-iniciar-escaneo" onclick="abrirModalEscaneo()" disabled>
         <span>📷</span>
@@ -469,19 +475,19 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 <input type="file" id="inp-foto-archivo" accept="image/*" style="display:none">
 
 <!-- ═══════════════════════════════════════════════
-     MODAL 1: CÁMARA (ESCANEO KIOSCO Y ENROLAMIENTO ADMIN)
+     MODAL 1: CÁMARA (ESCANEO AUTOMÁTICO Y ENROLAMIENTO ADMIN)
 ════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modal-camara">
   <div class="modal">
     <div class="modal-title" id="cam-title">Identificación Facial</div>
-    <div class="modal-sub" id="cam-sub">Mira de frente a la cámara y presiona el botón</div>
+    <div class="modal-sub" id="cam-sub">Mira de frente a la cámara; te reconoceremos automáticamente</div>
 
     <div class="cam-wrap">
       <video id="video" autoplay playsinline muted></video>
       <div class="face-guide" id="face-guide"></div>
       <canvas id="canvas"></canvas>
       <img id="foto-preview" alt="Captura">
-      <button class="cam-btn" id="btn-capturar" title="Capturar rostro">📷</button>
+      <button class="cam-btn" id="btn-capturar" title="Captura manual">📷</button>
     </div>
 
     <div class="status-row">
@@ -525,7 +531,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
 <script>
 // ══════════════════════════════════════════════
-// CONFIGURACIÓN (URL ACTUALIZADA)
+// CONFIGURACIÓN
 // ══════════════════════════════════════════════
 const API_URL    = 'https://script.google.com/macros/s/AKfycbw1AeZw2Rk8qf9cY82gtyarAqb4bUAJgDSCQbHOkTDnlTb9Bdd67wnBQ4PXtYym-A2hlA/exec';
 const KIOSK_KEY  = 'KIOSCO_FERRECORRECAMINOS_2026';
@@ -537,16 +543,21 @@ const UMBRAL_DISTANCIA = 0.52;
 // ══════════════════════════════════════════════
 let sesionAdmin = null;
 let faceMatcher = null;
-let empleadosMap = {}; // email -> { email, nombre, rol }
+let empleadosMap = {};
 let coordsKiosco = { lat: 0, lng: 0 };
 
-// Estado del empleado identificado actualmente en la tableta
-let empleadoActual = null; // { email, nombre, fotoB64, similitud }
+let empleadoActual = null;
 let stream = null;
 let modoCamara = 'identificar'; // 'identificar' | 'enrolar'
 let emailEnrolar = null;
 let descriptorEnrolar = null;
 let timerAutoReset = null;
+
+// Variables de escaneo automático en vivo
+let intervaloEscaneo = null;
+let procesandoFrame  = false;
+let ultimoEmailVisto = null;
+let lecturasConsecutivas = 0;
 
 function $(id){ return document.getElementById(id) }
 
@@ -610,7 +621,6 @@ async function inicializarKiosco(){
   $('btn-iniciar-escaneo').disabled = true;
 
   try {
-    // 1. Esperar librería face-api.js
     let intentos = 0;
     while (typeof faceapi === 'undefined' && intentos < 60) {
       await new Promise(r => setTimeout(r, 150));
@@ -618,7 +628,6 @@ async function inicializarKiosco(){
     }
     if (typeof faceapi === 'undefined') throw new Error('No se cargó face-api.js');
 
-    // 2. Cargar pesos y descargar rostros en paralelo
     const [, resRostros] = await Promise.all([
       Promise.all([
         faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),
@@ -663,26 +672,30 @@ async function inicializarKiosco(){
 }
 
 // ══════════════════════════════════════════════
-// FLUJO KIOSCO: ESCANEO 1:N Y SELECCIÓN DE MOVIMIENTO
+// ESCANEO AUTOMÁTICO EN VIVO (SIN TOMAR FOTO MANUAL)
 // ══════════════════════════════════════════════
 async function abrirModalEscaneo(){
   if (!faceMatcher) return;
   modoCamara = 'identificar';
-  $('cam-title').textContent = 'Identificación Facial';
-  $('cam-sub').textContent   = 'Mira de frente a la cámara y presiona el botón';
+  $('cam-title').textContent = 'Identificación Automática';
+  $('cam-sub').textContent   = 'Mira de frente a la cámara; te reconoceremos automáticamente';
   $('btn-guardar-rostro').style.display = 'none';
-  await abrirCamaraBase();
+  await abrirCamaraBase(true);
 }
 
-async function abrirCamaraBase(){
+async function abrirCamaraBase(automatico = false){
+  detenerEscaneoEnVivo();
   $('modal-camara').classList.add('open');
   $('foto-preview').style.display = 'none';
   $('video').style.display        = 'block';
   $('face-guide').style.display   = 'block';
+  $('face-guide').className       = automatico ? 'face-guide scanning' : 'face-guide';
   $('btn-capturar').style.display = 'flex';
   $('btn-capturar').disabled      = false;
-  $('cam-dot').className = 'dot ok';
-  $('cam-status-text').textContent = 'Cámara lista. Presiona 📷 para capturar.';
+  $('cam-dot').className = 'dot warn';
+  $('cam-status-text').textContent = automatico
+    ? 'Buscando rostro en vivo… mira dentro del círculo'
+    : 'Cámara lista. Presiona 📷 para capturar.';
 
   try {
     detenerCamara();
@@ -690,27 +703,96 @@ async function abrirCamaraBase(){
       video: { facingMode: 'user', width:{ideal:640}, height:{ideal:480} },
       audio: false
     });
-    $('video').srcObject = stream;
+    const video = $('video');
+    video.srcObject = stream;
+
+    if (automatico) {
+      video.onloadedmetadata = () => {
+        video.play();
+        iniciarEscaneoEnVivo();
+      };
+    }
   } catch (e) {
     $('cam-dot').className = 'dot err';
     $('cam-status-text').textContent = 'Error de cámara: ' + e.message;
   }
 }
 
-function cerrarModalCamara(){
-  $('modal-camara').classList.remove('open');
-  detenerCamara();
+function iniciarEscaneoEnVivo(){
+  detenerEscaneoEnVivo();
+  ultimoEmailVisto = null;
+  lecturasConsecutivas = 0;
+
+  intervaloEscaneo = setInterval(async () => {
+    const video = $('video');
+    if (procesandoFrame || !stream || video.paused || video.ended || video.readyState < 2) return;
+
+    procesandoFrame = true;
+    try {
+      const deteccion = await faceapi
+        .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (!deteccion) {
+        lecturasConsecutivas = 0;
+        ultimoEmailVisto = null;
+        $('face-guide').className = 'face-guide scanning';
+        $('cam-dot').className = 'dot warn';
+        $('cam-status-text').textContent = 'Buscando rostro… acércate un poco más a la cámara';
+        procesandoFrame = false;
+        return;
+      }
+
+      const match = faceMatcher.findBestMatch(deteccion.descriptor);
+      if (match.label === 'unknown') {
+        lecturasConsecutivas = 0;
+        ultimoEmailVisto = null;
+        $('face-guide').className = 'face-guide scanning';
+        $('cam-dot').className = 'dot warn';
+        $('cam-status-text').textContent = 'Rostro detectado, verificando identidad…';
+        procesandoFrame = false;
+        return;
+      }
+
+      // Se detectó un empleado registrado
+      const emp = empleadosMap[match.label];
+      const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - match.distance) * 100)));
+
+      if (ultimoEmailVisto === emp.email) {
+        lecturasConsecutivas++;
+      } else {
+        ultimoEmailVisto = emp.email;
+        lecturasConsecutivas = 1;
+      }
+
+      $('face-guide').className = 'face-guide verified';
+      $('cam-dot').className = 'dot ok';
+      $('cam-status-text').textContent = `Reconociendo a ${emp.nombre} (${pctSimilitud}%)…`;
+
+      // Al lograr 2 lecturas consecutivas estables, captura automáticamente y avanza
+      if (lecturasConsecutivas >= 2) {
+        detenerEscaneoEnVivo();
+        await finalizarIdentificacionAutomatica(emp, pctSimilitud);
+      }
+    } catch (_) {
+      // Ignorar errores transitorios de fotograma
+    }
+    procesandoFrame = false;
+  }, 450);
 }
 
-function detenerCamara(){
-  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+function detenerEscaneoEnVivo(){
+  if (intervaloEscaneo){
+    clearInterval(intervaloEscaneo);
+    intervaloEscaneo = null;
+  }
+  procesandoFrame = false;
 }
 
-$('btn-capturar').addEventListener('click', async () => {
-  const video   = $('video');
-  const canvas  = $('canvas');
-  const preview = $('foto-preview');
-
+function capturarFotogramaDeVideo(){
+  const video  = $('video');
+  const canvas = $('canvas');
   canvas.width  = video.videoWidth  || 640;
   canvas.height = video.videoHeight || 480;
   const ctx = canvas.getContext('2d');
@@ -718,11 +800,50 @@ $('btn-capturar').addEventListener('click', async () => {
   ctx.scale(-1, 1);
   ctx.drawImage(video, -canvas.width, 0);
   ctx.restore();
+  return canvas.toDataURL('image/jpeg', 0.78);
+}
 
-  const fotoB64 = canvas.toDataURL('image/jpeg', 0.78);
+async function finalizarIdentificacionAutomatica(emp, pctSimilitud){
+  const fotoB64 = capturarFotogramaDeVideo();
+  const preview = $('foto-preview');
   preview.src = fotoB64;
   preview.style.display = 'block';
-  video.style.display   = 'none';
+  $('video').style.display = 'none';
+  $('btn-capturar').style.display = 'none';
+  detenerCamara();
+
+  empleadoActual = {
+    email:     emp.email,
+    nombre:    emp.nombre,
+    fotoB64:   fotoB64,
+    similitud: pctSimilitud
+  };
+
+  $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Cargando tus opciones…`;
+
+  try {
+    const estadoRes = await api({
+      action: 'kiosco_estado',
+      kiosk_key: KIOSK_KEY,
+      email: emp.email
+    });
+
+    cerrarModalCamara();
+    mostrarOpcionesEmpleado(estadoRes.ok ? estadoRes.registros : []);
+  } catch (err) {
+    cerrarModalCamara();
+    toast('Error al consultar estado: ' + err.message, 'error');
+  }
+}
+
+// Botón manual de respaldo (y obligatorio para enrolamiento Admin)
+$('btn-capturar').addEventListener('click', async () => {
+  detenerEscaneoEnVivo();
+  const fotoB64 = capturarFotogramaDeVideo();
+  const preview = $('foto-preview');
+  preview.src = fotoB64;
+  preview.style.display = 'block';
+  $('video').style.display = 'none';
   $('btn-capturar').style.display = 'none';
   detenerCamara();
 
@@ -737,49 +858,33 @@ $('btn-capturar').addEventListener('click', async () => {
 
     if (!deteccion) {
       $('cam-dot').className = 'dot err';
-      $('cam-status-text').textContent = 'No se detectó ningún rostro claro. Intenta de nuevo.';
-      setTimeout(() => abrirCamaraBase(), 1400);
+      $('cam-status-text').textContent = 'No se detectó ningún rostro claro. Reintentando…';
+      setTimeout(() => abrirCamaraBase(modoCamara === 'identificar'), 1400);
       return;
     }
 
-    // MODO ADMIN: ENROLAR ROSTRO NUEVO
     if (modoCamara === 'enrolar') {
       descriptorEnrolar = Array.from(deteccion.descriptor);
+      $('face-guide').className = 'face-guide verified';
       $('cam-dot').className = 'dot ok';
       $('cam-status-text').textContent = 'Rostro capturado correctamente.';
       $('btn-guardar-rostro').style.display = 'inline-flex';
       return;
     }
 
-    // MODO KIOSCO: BUSCAR COINCIDENCIA ENTRE TODOS LOS EMPLEADOS (1:N)
     const match = faceMatcher.findBestMatch(deteccion.descriptor);
     if (match.label === 'unknown') {
       $('cam-dot').className = 'dot err';
-      $('cam-status-text').textContent = 'Rostro no reconocido en el sistema. Intenta con mejor luz.';
-      setTimeout(() => abrirCamaraBase(), 1600);
+      $('cam-status-text').textContent = 'Rostro no reconocido. Reintentando…';
+      setTimeout(() => abrirCamaraBase(true), 1500);
       return;
     }
 
     const emp = empleadosMap[match.label];
     const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - match.distance) * 100)));
+    empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
 
-    empleadoActual = {
-      email:     emp.email,
-      nombre:    emp.nombre,
-      fotoB64:   fotoB64,
-      similitud: pctSimilitud
-    };
-
-    $('cam-dot').className = 'dot ok';
-    $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Cargando tus opciones…`;
-
-    // Consultar registros del día para habilitar botones correspondientes
-    const estadoRes = await api({
-      action: 'kiosco_estado',
-      kiosk_key: KIOSK_KEY,
-      email: emp.email
-    });
-
+    const estadoRes = await api({ action: 'kiosco_estado', kiosk_key: KIOSK_KEY, email: emp.email });
     cerrarModalCamara();
     mostrarOpcionesEmpleado(estadoRes.ok ? estadoRes.registros : []);
   } catch (err) {
@@ -787,6 +892,16 @@ $('btn-capturar').addEventListener('click', async () => {
     $('cam-status-text').textContent = 'Error: ' + err.message;
   }
 });
+
+function cerrarModalCamara(){
+  detenerEscaneoEnVivo();
+  $('modal-camara').classList.remove('open');
+  detenerCamara();
+}
+
+function detenerCamara(){
+  if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
 
 function mostrarOpcionesEmpleado(registrosHoy){
   $('kiosk-step-scan').style.display    = 'none';
@@ -832,7 +947,6 @@ function mostrarOpcionesEmpleado(registrosHoy){
   setCard('card-salida', tiene('Entrada') && !enComida && !tiene('Salida'));
   $('time-salida').textContent = regSalida ? ('REGISTRADO: ' + regSalida.hora.replace("'", '')) : '';
 
-  // Auto-resetear si la persona se va sin tocar nada en 35 segundos
   clearTimeout(timerAutoReset);
   timerAutoReset = setTimeout(resetearKiosco, 35000);
 }
@@ -841,7 +955,6 @@ async function ejecutarChecadaKiosco(tipo){
   if (!empleadoActual) return;
   clearTimeout(timerAutoReset);
 
-  // Bloquear tarjetas mientras guarda
   ['card-entrada', 'card-comida', 'card-salida'].forEach(id => $(id).classList.add('disabled'));
   toast('Guardando registro…', 'ok', 4000);
 
@@ -939,7 +1052,6 @@ function cerrarSesionAdmin(){
   sesionAdmin = null;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('screen-kiosco').classList.add('active');
-  // Recargar rostros por si el administrador registró o actualizó algún empleado
   inicializarKiosco();
 }
 
@@ -1039,15 +1151,14 @@ async function cargarUsuariosAdmin(){
   }
 }
 
-// ── ENROLAMIENTO DESDE ADMIN (CÁMARA O ARCHIVO) ──────────────
 async function iniciarEnrolamientoCamara(email, nombre){
   modoCamara = 'enrolar';
   emailEnrolar = email;
   descriptorEnrolar = null;
   $('cam-title').textContent = `Registrar rostro · ${nombre}`;
-  $('cam-sub').textContent   = 'Mira de frente a la cámara de la tableta y captura';
+  $('cam-sub').textContent   = 'Mira de frente a la cámara de la tableta y presiona 📷';
   $('btn-guardar-rostro').style.display = 'none';
-  await abrirCamaraBase();
+  await abrirCamaraBase(false);
 }
 
 $('btn-guardar-rostro').addEventListener('click', async () => {
