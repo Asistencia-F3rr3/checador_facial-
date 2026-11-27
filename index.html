@@ -200,7 +200,6 @@ img{max-width:100%;border-radius:8px}
 /* ── EMPLEADO ───────────────────────────────────── */
 .emp-body{flex:1;padding:1.35rem 1.15rem 2.5rem;overflow-y:auto;max-width:540px;margin:0 auto;width:100%}
 
-/* Banner aviso biométrico */
 .face-alert{
   background:var(--warn-bg);border:1.5px solid #f59e0b;border-left:6px solid var(--warn);
   border-radius:10px;padding:1rem;margin-bottom:1.2rem;display:none;
@@ -319,7 +318,6 @@ img{max-width:100%;border-radius:8px}
   padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;display:none;
 }
 
-/* Filas de estado (Biometría + GPS) */
 .status-row{
   display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);font-weight:600;
   background:var(--surface2);border:1.5px solid var(--border);
@@ -574,7 +572,6 @@ tbody tr:hover td{background:#eef2f6}
   </div>
 
   <div class="admin-body">
-    <!-- Pestañas de navegación -->
     <div class="admin-tabs">
       <button class="tab-btn active" id="tab-btn-registros" onclick="cambiarTabAdmin('registros')">📋 Registros de Asistencia</button>
       <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Rostros</button>
@@ -683,17 +680,17 @@ tbody tr:hover td{background:#eef2f6}
 
 <script>
 // ══════════════════════════════════════════════
-// CONFIGURACIÓN
+// CONFIGURACIÓN (URL ACTUALIZADA)
 // ══════════════════════════════════════════════
-const API_URL = 'https://script.google.com/macros/s/AKfycbzt44QkdF7DUZkCV2NmvguyqzRb_MEuI-ps_i82UMigjkH36WgdT9sBommYmMZhCNZS/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbw1AeZw2Rk8qf9cY82gtyarAqb4bUAJgDSCQbHOkTDnlTb9Bdd67wnBQ4PXtYym-A2hlA/exec';
 const MODELS_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
-const UMBRAL_DISTANCIA = 0.52; // Menor = más estricto (0.50 - 0.55 es óptimo)
+const UMBRAL_DISTANCIA = 0.52;
 
 // ══════════════════════════════════════════════
 // ESTADO GLOBAL
 // ══════════════════════════════════════════════
 let sesion = null;
-let modoModal = 'checar'; // 'checar' | 'enrolar'
+let modoModal = 'checar';
 let emailEnrolar = null;
 let tipoPendiente = null;
 let fotoB64 = null;
@@ -716,7 +713,6 @@ async function asegurarModelosIA() {
   if (cargandoModelos) return cargandoModelos;
 
   cargandoModelos = (async () => {
-    // Esperar a que el script defer de face-api.js termine de cargar
     let intentos = 0;
     while (typeof faceapi === 'undefined' && intentos < 50) {
       await new Promise(r => setTimeout(r, 150));
@@ -852,7 +848,6 @@ $('btn-login').addEventListener('click', async () => {
 $('inp-pass').addEventListener('keydown', e => { if(e.key==='Enter') $('btn-login').click(); });
 
 function iniciarSesion(){
-  // Precargar modelos en segundo plano para que al abrir cámara sea instantáneo
   asegurarModelosIA().catch(() => {});
 
   const inicial = (sesion.nombre || sesion.email || 'U').charAt(0).toUpperCase();
@@ -1074,7 +1069,6 @@ function detenerCamara(){
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
 }
 
-// ── CAPTURA Y PROCESAMIENTO BIOMÉTRICO ───────
 $('btn-capturar').addEventListener('click', async () => {
   const video   = $('video');
   const canvas  = $('canvas');
@@ -1096,7 +1090,6 @@ $('btn-capturar').addEventListener('click', async () => {
   $('btn-retomar').style.display  = 'block';
   detenerCamara();
 
-  // Analizar rostro en la foto capturada
   $('face-dot').className = 's-dot';
   $('face-text').textContent = 'Analizando rasgos faciales…';
 
@@ -1122,7 +1115,6 @@ $('btn-capturar').addEventListener('click', async () => {
       $('face-text').textContent = 'Rostro capturado con éxito. Ya puedes guardar.';
       $('face-guide').className = 'face-guide verified';
     } else {
-      // Comparar contra el descriptor guardado en Sheets
       const vectorGuardado = new Float32Array(JSON.parse(sesion.descriptor_facial));
       const distancia = faceapi.euclideanDistance(deteccion.descriptor, vectorGuardado);
       const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - distancia) * 100)));
@@ -1353,7 +1345,6 @@ async function cargarUsuariosAdmin(){
   }
 }
 
-// Subir fotografía desde galería/PC en el panel Admin
 let emailSubidaArchivo = null;
 function subirFotoParaUsuario(email){
   emailSubidaArchivo = email;
