@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Checador">
 <link rel="manifest" href="manifest.json">
-<title>Checador Biométrico · Kiosco Automático</title>
+<title>Checador Biométrico · Kiosco y Nómina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ html,body{
   font-family:var(--font-body);font-size:15px;line-height:1.5;
   overflow-x:hidden;-webkit-font-smoothing:antialiased;
 }
-input,button{font-family:inherit;font-size:inherit}
+input,button,select,textarea{font-family:inherit;font-size:inherit}
 
 .screen{display:none;min-height:100dvh;flex-direction:column}
 .screen.active{display:flex;animation:fadeIn .22s ease}
@@ -125,7 +125,6 @@ input,button{font-family:inherit;font-size:inherit}
 .btn-scan-hero:active:not(:disabled){transform:scale(.99)}
 .btn-scan-hero:disabled{opacity:0.55;cursor:not-allowed}
 
-/* Panel del empleado identificado en Kiosco */
 .identified-card{
   background:var(--surface);border:2px solid var(--primary);border-radius:14px;
   padding:1.35rem;box-shadow:var(--shadow-md);display:none;animation:fadeIn .25s ease;
@@ -160,6 +159,10 @@ input,button{font-family:inherit;font-size:inherit}
 .check-desc{font-size:12px;color:var(--muted)}
 .check-time{font-family:var(--font-mono);font-size:11px;color:var(--primary);font-weight:700;margin-top:3px}
 
+.action-footer-btns{display:flex;flex-direction:column;gap:8px;margin-top:.5rem}
+.btn-aclaracion{background:var(--warn-bg);color:var(--warn);border:1.5px solid #f59e0b}
+.btn-aclaracion:hover{background:#fde68a}
+
 /* ── BOTONES GENERALES ──────────────────────────── */
 .btn{
   width:100%;padding:13px 16px;border:none;border-radius:9px;font-weight:700;
@@ -172,7 +175,7 @@ input,button{font-family:inherit;font-size:inherit}
 .btn-cancel:hover{background:#e2e8f0}
 .btn-sm{width:auto;padding:8px 13px;font-size:12px;border-radius:8px}
 
-/* ── MODALES (CÁMARA Y LOGIN ADMIN) ─────────────── */
+/* ── MODALES ────────────────────────────────────── */
 .modal-overlay{
   position:fixed;inset:0;background:rgba(9, 25, 41, 0.8);backdrop-filter:blur(4px);
   z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;
@@ -182,6 +185,7 @@ input,button{font-family:inherit;font-size:inherit}
   background:var(--surface);border-top:4px solid var(--accent-ind);
   border-radius:14px;width:100%;max-width:440px;
   padding:1.45rem;box-shadow:var(--shadow-md);animation:fadeIn .2s ease;
+  max-height:92vh;overflow-y:auto;
 }
 .modal-title{font-family:var(--font-head);font-weight:800;font-size:18px;color:var(--primary);margin-bottom:.25rem;text-transform:uppercase}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:1rem;font-weight:500}
@@ -219,13 +223,21 @@ input,button{font-family:inherit;font-size:inherit}
   padding:9px 13px;border-radius:8px;margin-bottom:.85rem;
 }
 
-.field{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:.95rem}
 .field label{font-size:12px;color:var(--text);font-weight:700;text-transform:uppercase}
-.field input{
+.field input, .field select, .field textarea{
   width:100%;background:#fff;border:1.5px solid var(--border-strong);border-radius:8px;
-  padding:11px 13px;outline:none;font-weight:500;
+  padding:10px 12px;outline:none;font-weight:500;color:var(--text);
 }
-.field input:focus{border-color:var(--primary)}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--primary)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.days-grid{display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;margin-top:4px}
+.day-chk{
+  display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  background:var(--surface2);border:1px solid var(--border);padding:6px 8px;border-radius:6px;cursor:pointer;
+}
+
 .login-err{
   background:var(--danger-bg);border-left:4px solid var(--danger);
   color:var(--danger);border-radius:6px;padding:9px 12px;font-size:13px;
@@ -233,40 +245,54 @@ input,button{font-family:inherit;font-size:inherit}
 }
 
 /* ── PANEL ADMIN ────────────────────────────────── */
-.admin-body{flex:1;padding:1.5rem 1.25rem 3rem;overflow-y:auto;max-width:1020px;margin:0 auto;width:100%}
-.admin-tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.admin-body{flex:1;padding:1.5rem 1.25rem 3rem;overflow-y:auto;max-width:1120px;margin:0 auto;width:100%}
+.admin-tabs{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
 .tab-btn{
   padding:10px 16px;border-radius:9px;border:1.5px solid var(--border-strong);
   background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
 }
 .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.badge-count{
+  background:var(--danger);color:#fff;font-size:11px;font-weight:800;
+  padding:2px 7px;border-radius:999px;display:none;
+}
 
-.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-bottom:1.25rem}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:.85rem;margin-bottom:1.25rem}
 .stat-card{
   background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--primary);
-  border-radius:10px;padding:1.1rem 1rem;text-align:center;box-shadow:var(--shadow-sm);
+  border-radius:10px;padding:1rem;text-align:center;box-shadow:var(--shadow-sm);
 }
-.stat-card:nth-child(2){border-top-color:var(--accent-ind)}
-.stat-num{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--primary)}
+.stat-card.warn{border-top-color:var(--accent-ind)}
+.stat-card.danger{border-top-color:var(--danger)}
+.stat-card.ok{border-top-color:var(--success)}
+.stat-num{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--primary)}
 .stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase}
 
 .admin-toolbar{
-  display:flex;gap:.65rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center;
-  background:var(--surface);border:1px solid var(--border);padding:.85rem;border-radius:10px;
+  display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:flex-end;
+  background:var(--surface);border:1px solid var(--border);padding:.95rem;border-radius:10px;
 }
-.admin-toolbar input[type=date]{
+.tb-group{display:flex;flex-direction:column;gap:4px}
+.tb-group label{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:0.4px}
+.admin-toolbar input[type=date], .admin-toolbar input[type=time], .admin-toolbar input[type=number]{
   background:#fff;border:1.5px solid var(--border-strong);border-radius:8px;
-  padding:8px 12px;font-size:13px;font-weight:600;
+  padding:7px 11px;font-size:13px;font-weight:600;color:var(--text);
 }
 .btn-excel{background:var(--success);color:#fff}
-.btn-refresh{background:var(--surface2);color:var(--primary);border:1.5px solid var(--border-strong);margin-left:auto}
+.btn-refresh{background:var(--surface2);color:var(--primary);border:1.5px solid var(--border-strong)}
+
+.sub-header{
+  font-family:var(--font-head);font-size:13px;font-weight:800;text-transform:uppercase;
+  color:var(--primary);margin:1.5rem 0 .65rem;letter-spacing:0.6px;
+}
 
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:680px}
+table{width:100%;border-collapse:collapse;min-width:720px}
 thead{background:var(--primary);color:#ffffff}
-th{text-align:left;padding:13px 16px;font-size:11px;font-weight:700;text-transform:uppercase;color:#e2e8f0}
-td{padding:12px 16px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+th{text-align:left;padding:12px 15px;font-size:11px;font-weight:700;text-transform:uppercase;color:#e2e8f0;white-space:nowrap}
+td{padding:11px 15px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
 tbody tr:nth-child(even) td{background:#f8fafc}
 .hist-badge{
   display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;
@@ -281,8 +307,17 @@ tbody tr:nth-child(even) td{background:#f8fafc}
   padding:5px 10px;border-radius:6px;cursor:pointer;
 }
 .foto-link:hover{background:var(--primary);color:#fff}
+.btn-approve{background:var(--success-bg);color:var(--success);border-color:#86efac}
+.btn-approve:hover{background:var(--success);color:#fff}
+.btn-reject{background:var(--danger-bg);color:var(--danger);border-color:#fca5a5}
+.btn-reject:hover{background:var(--danger);color:#fff}
+
 .loading{text-align:center;color:var(--muted);padding:2.5rem;font-size:14px}
 .coord{font-family:var(--font-mono);font-size:10px;color:var(--muted);display:block;margin-top:3px}
+.audit-tag{
+  display:inline-block;margin-top:3px;font-size:11px;color:var(--warn);
+  background:var(--warn-bg);padding:2px 6px;border-radius:4px;font-weight:600;
+}
 
 /* ── TOAST & SPINNER ────────────────────────────── */
 .toast{
@@ -326,7 +361,6 @@ tbody tr:nth-child(even) td{background:#f8fafc}
   </div>
 
   <div class="kiosk-body">
-    <!-- Reloj Principal -->
     <div class="hero-clock">
       <div class="clock-greeting" id="kiosk-saludo">Bienvenido</div>
       <div class="clock-time" id="reloj-vivo">00:00:00</div>
@@ -338,7 +372,6 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
     </div>
 
-    <!-- Paso 1: Botón para abrir escáner facial automático -->
     <div id="kiosk-step-scan">
       <button class="btn-scan-hero" id="btn-iniciar-escaneo" onclick="abrirModalEscaneo()" disabled>
         <span>📷</span>
@@ -346,7 +379,6 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </button>
     </div>
 
-    <!-- Paso 2: Empleado identificado -> Elegir movimiento -->
     <div class="identified-card" id="kiosk-step-actions">
       <div class="id-header">
         <div>
@@ -385,7 +417,10 @@ tbody tr:nth-child(even) td{background:#f8fafc}
         </div>
       </div>
 
-      <button class="btn btn-cancel" onclick="resetearKiosco()">Cancelar / Cambiar persona</button>
+      <div class="action-footer-btns">
+        <button class="btn btn-aclaracion" onclick="abrirModalAclaracion()">📝 Enviar Aclaración / Corregir Hora</button>
+        <button class="btn btn-cancel" onclick="resetearKiosco()">Cancelar / Cambiar persona</button>
+      </div>
     </div>
   </div>
 </section>
@@ -407,23 +442,33 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
   <div class="admin-body">
     <div class="admin-tabs">
-      <button class="tab-btn active" id="tab-btn-registros" onclick="cambiarTabAdmin('registros')">📋 Registros de Asistencia</button>
-      <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Rostros</button>
+      <button class="tab-btn active" id="tab-btn-registros" onclick="cambiarTabAdmin('registros')">📋 Bitácora</button>
+      <button class="tab-btn" id="tab-btn-nomina" onclick="cambiarTabAdmin('nomina')">📊 Nómina e Incidencias</button>
+      <button class="tab-btn" id="tab-btn-aclaraciones" onclick="cambiarTabAdmin('aclaraciones')">
+        ⚠️ Aclaraciones <span class="badge-count" id="badge-acla-count">0</span>
+      </button>
+      <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Horarios</button>
     </div>
 
     <!-- VISTA 1: REGISTROS -->
     <div id="admin-view-registros">
       <div class="stats-row">
-        <div class="stat-card"><div class="stat-num" id="st-total">—</div><div class="stat-lbl">Registros</div></div>
-        <div class="stat-card"><div class="stat-num" id="st-hoy">—</div><div class="stat-lbl">Hoy</div></div>
-        <div class="stat-card"><div class="stat-num" id="st-emp">—</div><div class="stat-lbl">Personal</div></div>
+        <div class="stat-card"><div class="stat-num" id="st-total">—</div><div class="stat-lbl">Movimientos</div></div>
+        <div class="stat-card warn"><div class="stat-num" id="st-hoy">—</div><div class="stat-lbl">Hoy</div></div>
+        <div class="stat-card ok"><div class="stat-num" id="st-emp">—</div><div class="stat-lbl">Personal Activo</div></div>
       </div>
 
       <div class="admin-toolbar">
-        <input type="date" id="fil-inicio" title="Desde">
-        <input type="date" id="fil-fin" title="Hasta">
-        <button class="btn btn-sm btn-refresh" id="btn-refresh">↻ Actualizar</button>
-        <button class="btn btn-sm btn-excel" id="btn-excel">⬇ Exportar Excel</button>
+        <div class="tb-group">
+          <label>Desde</label>
+          <input type="date" id="fil-inicio">
+        </div>
+        <div class="tb-group">
+          <label>Hasta</label>
+          <input type="date" id="fil-fin">
+        </div>
+        <button class="btn btn-sm btn-refresh" id="btn-refresh" style="margin-left:auto">↻ Actualizar</button>
+        <button class="btn btn-sm btn-excel" id="btn-excel">⬇ Descargar BD Excel</button>
       </div>
 
       <div class="table-wrap">
@@ -436,7 +481,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
                 <th>Fecha</th>
                 <th>Hora</th>
                 <th>Ubicación</th>
-                <th>Evidencia / Match</th>
+                <th>Evidencia / Auditoría</th>
               </tr>
             </thead>
             <tbody id="admin-tbody">
@@ -447,7 +492,103 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
     </div>
 
-    <!-- VISTA 2: PERSONAL Y ROSTROS -->
+    <!-- VISTA 2: NÓMINA, RETARDOS Y FALTAS -->
+    <div id="admin-view-nomina" style="display:none">
+      <!-- Controles de cálculo -->
+      <div class="admin-toolbar">
+        <div class="tb-group">
+          <label>Inicio Período</label>
+          <input type="date" id="nom-inicio">
+        </div>
+        <div class="tb-group">
+          <label>Fin Período</label>
+          <input type="date" id="nom-fin">
+        </div>
+        <div class="tb-group" title="Si la eliges manualmente, evaluará a todos con esta hora de entrada; si la dejas vacía, usará el horario individual de cada empleado.">
+          <label>Hora Entrada Fija (Manual)</label>
+          <input type="time" id="nom-hora-fija" value="09:00">
+        </div>
+        <div class="tb-group">
+          <label>Tolerancia (Min)</label>
+          <input type="number" id="nom-tolerancia" value="10" min="0" max="60" style="width:82px">
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="cargarReporteNomina()" style="width:auto">⚡ Calcular Nómina</button>
+        <button class="btn btn-sm btn-excel" onclick="exportarNominaCSV()" style="margin-left:auto">⬇ Exportar Nómina CSV</button>
+      </div>
+
+      <!-- KPIs del período -->
+      <div class="stats-row">
+        <div class="stat-card ok"><div class="stat-num" id="nom-st-dias">0</div><div class="stat-lbl">Días Trabajados (Total)</div></div>
+        <div class="stat-card"><div class="stat-num" id="nom-st-horas">0h</div><div class="stat-lbl">Horas Netas Acumuladas</div></div>
+        <div class="stat-card warn"><div class="stat-num" id="nom-st-retardos">0</div><div class="stat-lbl">Retardos (+Tolerancia)</div></div>
+        <div class="stat-card danger"><div class="stat-num" id="nom-st-faltas">0</div><div class="stat-lbl">Faltas Registradas</div></div>
+      </div>
+
+      <div class="sub-header">💰 Contador de Nómina por Empleado</div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Hora Base</th>
+                <th>Días Trabajados</th>
+                <th>Horas Netas (Sin Comida)</th>
+                <th>Retardos</th>
+                <th>Faltas</th>
+              </tr>
+            </thead>
+            <tbody id="nomina-resumen-tbody">
+              <tr><td colspan="6" class="loading">Presiona "Calcular Nómina"…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-header">🚨 Detalle de Incidencias (Retardos, Faltas y Salidas Pendientes)</div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Empleado</th>
+                <th>Tipo de Incidencia</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="nomina-incidencias-tbody">
+              <tr><td colspan="4" class="loading">Sin incidencias calculadas</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 3: ACLARACIONES -->
+    <div id="admin-view-aclaraciones" style="display:none">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Fecha / Mov.</th>
+                <th>Hora Solicitada</th>
+                <th>Motivo</th>
+                <th>Estatus</th>
+                <th>Acciones Admin</th>
+              </tr>
+            </thead>
+            <tbody id="admin-acla-tbody">
+              <tr><td colspan="6" class="loading">Cargando aclaraciones…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 4: PERSONAL, ROSTROS Y HORARIOS -->
     <div id="admin-view-usuarios" style="display:none">
       <div class="table-wrap">
         <div class="table-scroll">
@@ -456,9 +597,9 @@ tbody tr:nth-child(even) td{background:#f8fafc}
               <tr>
                 <th>Nombre</th>
                 <th>Correo</th>
-                <th>Rol</th>
+                <th>Horario Entrada</th>
                 <th>Biometría Facial</th>
-                <th>Registrar Rostro</th>
+                <th>Configurar</th>
               </tr>
             </thead>
             <tbody id="admin-users-tbody">
@@ -471,11 +612,10 @@ tbody tr:nth-child(even) td{background:#f8fafc}
   </div>
 </section>
 
-<!-- Input oculto para subir foto desde archivo en Admin -->
 <input type="file" id="inp-foto-archivo" accept="image/*" style="display:none">
 
 <!-- ═══════════════════════════════════════════════
-     MODAL 1: CÁMARA (ESCANEO AUTOMÁTICO Y ENROLAMIENTO ADMIN)
+     MODAL 1: CÁMARA
 ════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modal-camara">
   <div class="modal">
@@ -503,12 +643,111 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 </div>
 
 <!-- ═══════════════════════════════════════════════
-     MODAL 2: LOGIN EXCLUSIVO ADMINISTRADOR
+     MODAL 2: ENVIAR ACLARACIÓN (KIOSCO)
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-aclaracion">
+  <div class="modal">
+    <div class="modal-title">Solicitar Aclaración</div>
+    <div class="modal-sub" id="acla-sub">Tu solicitud será revisada por el administrador</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="acla-fecha">Fecha</label>
+        <input id="acla-fecha" type="date">
+      </div>
+      <div class="field">
+        <label for="acla-hora">Hora correcta</label>
+        <input id="acla-hora" type="time">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="acla-tipo">Movimiento a corregir</label>
+      <select id="acla-tipo">
+        <option value="Entrada">Entrada</option>
+        <option value="Inicio Comida">Inicio Comida</option>
+        <option value="Fin Comida">Fin Comida</option>
+        <option value="Salida">Salida</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="acla-motivo">Motivo de la aclaración</label>
+      <textarea id="acla-motivo" rows="3" placeholder="Ej. Llegué a las 08:55 pero falló la luz…"></textarea>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-cancel" onclick="cerrarModalAclaracion()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-enviar-aclaracion">Enviar Aclaración</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL 3: RESOLVER ACLARACIÓN (ADMIN)
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-resolver-acla">
+  <div class="modal">
+    <div class="modal-title">Cotejar y Corregir Hora</div>
+    <div class="modal-sub" id="res-acla-info">—</div>
+
+    <div class="field">
+      <label for="res-hora">Hora oficial a aplicar</label>
+      <input id="res-hora" type="time" step="1">
+    </div>
+
+    <div class="field">
+      <label for="res-nota">Nota del administrador (opcional)</label>
+      <input id="res-nota" type="text" placeholder="Ej. Autorizado por gerencia">
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-cancel" onclick="cerrarModalResolver()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-confirmar-aprobacion">✅ Aprobar y Corregir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL 4: CONFIGURAR HORARIO EMPLEADO (ADMIN)
+════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-horario">
+  <div class="modal">
+    <div class="modal-title">Configurar Horario</div>
+    <div class="modal-sub" id="hor-emp-info">—</div>
+
+    <div class="field">
+      <label for="hor-entrada">Hora fija de entrada (tolerancia +10 min)</label>
+      <input id="hor-entrada" type="time" value="09:00">
+    </div>
+
+    <div class="field">
+      <label>Días de descanso semanal (no generan falta)</label>
+      <div class="days-grid" id="hor-dias-descanso">
+        <label class="day-chk"><input type="checkbox" value="0"> Dom</label>
+        <label class="day-chk"><input type="checkbox" value="1"> Lun</label>
+        <label class="day-chk"><input type="checkbox" value="2"> Mar</label>
+        <label class="day-chk"><input type="checkbox" value="3"> Mié</label>
+        <label class="day-chk"><input type="checkbox" value="4"> Jue</label>
+        <label class="day-chk"><input type="checkbox" value="5"> Vie</label>
+        <label class="day-chk"><input type="checkbox" value="6"> Sáb</label>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:1rem">
+      <button class="btn btn-cancel" onclick="cerrarModalHorario()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-horario">Guardar Horario</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL 5: LOGIN EXCLUSIVO ADMINISTRADOR
 ════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modal-login-admin">
   <div class="modal">
     <div class="modal-title">Acceso Administrador</div>
-    <div class="modal-sub">Ingresa tus credenciales para consultar reportes y gestionar personal</div>
+    <div class="modal-sub">Ingresa tus credenciales para consultar reportes y nómina</div>
 
     <div id="login-err" class="login-err"></div>
     <div class="field">
@@ -548,16 +787,19 @@ let coordsKiosco = { lat: 0, lng: 0 };
 
 let empleadoActual = null;
 let stream = null;
-let modoCamara = 'identificar'; // 'identificar' | 'enrolar'
+let modoCamara = 'identificar';
 let emailEnrolar = null;
 let descriptorEnrolar = null;
 let timerAutoReset = null;
 
-// Variables de escaneo automático en vivo
 let intervaloEscaneo = null;
 let procesandoFrame  = false;
 let ultimoEmailVisto = null;
 let lecturasConsecutivas = 0;
+
+let aclaracionEnRevision = null;
+let emailHorarioEditar   = null;
+let ultimoReporteNomina  = [];
 
 function $(id){ return document.getElementById(id) }
 
@@ -589,7 +831,7 @@ async function api(body){
 }
 
 // ══════════════════════════════════════════════
-// RELOJ EN VIVO Y GPS DE LA TABLETA
+// RELOJ EN VIVO Y GPS
 // ══════════════════════════════════════════════
 function actualizarReloj(){
   const ahora = new Date();
@@ -613,7 +855,7 @@ function iniciarGPSKiosco(){
 }
 
 // ══════════════════════════════════════════════
-// INICIALIZAR IA Y BASE DE ROSTROS EN LA TABLETA
+// INICIALIZAR IA Y BASE DE ROSTROS
 // ══════════════════════════════════════════════
 async function inicializarKiosco(){
   $('kiosk-sys-dot').className = 'dot warn';
@@ -672,7 +914,7 @@ async function inicializarKiosco(){
 }
 
 // ══════════════════════════════════════════════
-// ESCANEO AUTOMÁTICO EN VIVO (SIN TOMAR FOTO MANUAL)
+// ESCANEO AUTOMÁTICO EN VIVO
 // ══════════════════════════════════════════════
 async function abrirModalEscaneo(){
   if (!faceMatcher) return;
@@ -755,7 +997,6 @@ function iniciarEscaneoEnVivo(){
         return;
       }
 
-      // Se detectó un empleado registrado
       const emp = empleadosMap[match.label];
       const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - match.distance) * 100)));
 
@@ -770,23 +1011,17 @@ function iniciarEscaneoEnVivo(){
       $('cam-dot').className = 'dot ok';
       $('cam-status-text').textContent = `Reconociendo a ${emp.nombre} (${pctSimilitud}%)…`;
 
-      // Al lograr 2 lecturas consecutivas estables, captura automáticamente y avanza
       if (lecturasConsecutivas >= 2) {
         detenerEscaneoEnVivo();
         await finalizarIdentificacionAutomatica(emp, pctSimilitud);
       }
-    } catch (_) {
-      // Ignorar errores transitorios de fotograma
-    }
+    } catch (_) {}
     procesandoFrame = false;
   }, 450);
 }
 
 function detenerEscaneoEnVivo(){
-  if (intervaloEscaneo){
-    clearInterval(intervaloEscaneo);
-    intervaloEscaneo = null;
-  }
+  if (intervaloEscaneo){ clearInterval(intervaloEscaneo); intervaloEscaneo = null; }
   procesandoFrame = false;
 }
 
@@ -812,22 +1047,11 @@ async function finalizarIdentificacionAutomatica(emp, pctSimilitud){
   $('btn-capturar').style.display = 'none';
   detenerCamara();
 
-  empleadoActual = {
-    email:     emp.email,
-    nombre:    emp.nombre,
-    fotoB64:   fotoB64,
-    similitud: pctSimilitud
-  };
-
+  empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
   $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Cargando tus opciones…`;
 
   try {
-    const estadoRes = await api({
-      action: 'kiosco_estado',
-      kiosk_key: KIOSK_KEY,
-      email: emp.email
-    });
-
+    const estadoRes = await api({ action: 'kiosco_estado', kiosk_key: KIOSK_KEY, email: emp.email });
     cerrarModalCamara();
     mostrarOpcionesEmpleado(estadoRes.ok ? estadoRes.registros : []);
   } catch (err) {
@@ -836,7 +1060,6 @@ async function finalizarIdentificacionAutomatica(emp, pctSimilitud){
   }
 }
 
-// Botón manual de respaldo (y obligatorio para enrolamiento Admin)
 $('btn-capturar').addEventListener('click', async () => {
   detenerEscaneoEnVivo();
   const fotoB64 = capturarFotogramaDeVideo();
@@ -948,7 +1171,7 @@ function mostrarOpcionesEmpleado(registrosHoy){
   $('time-salida').textContent = regSalida ? ('REGISTRADO: ' + regSalida.hora.replace("'", '')) : '';
 
   clearTimeout(timerAutoReset);
-  timerAutoReset = setTimeout(resetearKiosco, 35000);
+  timerAutoReset = setTimeout(resetearKiosco, 40000);
 }
 
 async function ejecutarChecadaKiosco(tipo){
@@ -992,6 +1215,58 @@ function resetearKiosco(){
 }
 
 // ══════════════════════════════════════════════
+// MÓDULO ACLARACIONES (KIOSCO)
+// ══════════════════════════════════════════════
+function abrirModalAclaracion(){
+  if (!empleadoActual) return;
+  clearTimeout(timerAutoReset);
+  $('acla-sub').textContent = `Solicitud a nombre de ${empleadoActual.nombre}`;
+  $('acla-fecha').value     = hoyISO();
+  $('acla-hora').value      = new Date().toTimeString().slice(0, 5);
+  $('acla-motivo').value    = '';
+  $('modal-aclaracion').classList.add('open');
+}
+
+function cerrarModalAclaracion(){ $('modal-aclaracion').classList.remove('open'); }
+
+$('btn-enviar-aclaracion').addEventListener('click', async () => {
+  if (!empleadoActual) return;
+  const fecha  = $('acla-fecha').value;
+  const hora   = $('acla-hora').value;
+  const tipo   = $('acla-tipo').value;
+  const motivo = $('acla-motivo').value.trim();
+
+  if (!fecha || !hora || !motivo){
+    toast('Completa fecha, hora y motivo de la aclaración.', 'error');
+    return;
+  }
+
+  $('btn-enviar-aclaracion').innerHTML = '<span class="spinner"></span>';
+  $('btn-enviar-aclaracion').disabled  = true;
+
+  try {
+    const res = await api({
+      action: 'kiosco_aclaracion', kiosk_key: KIOSK_KEY,
+      email: empleadoActual.email, nombre: empleadoActual.nombre,
+      fecha, tipo, hora_solicitada: hora, motivo
+    });
+
+    if (res.ok){
+      toast('✅ ' + res.mensaje, 'ok', 4000);
+      cerrarModalAclaracion();
+      resetearKiosco();
+    } else {
+      toast(res.error || 'No se pudo enviar', 'error');
+    }
+  } catch {
+    toast('Error de conexión.', 'error');
+  }
+
+  $('btn-enviar-aclaracion').innerHTML = 'Enviar Aclaración';
+  $('btn-enviar-aclaracion').disabled  = false;
+});
+
+// ══════════════════════════════════════════════
 // LOGIN Y PANEL ADMINISTRADOR
 // ══════════════════════════════════════════════
 function abrirLoginAdmin(){
@@ -1001,9 +1276,7 @@ function abrirLoginAdmin(){
   setTimeout(() => $('inp-email').focus(), 100);
 }
 
-function cerrarLoginAdmin(){
-  $('modal-login-admin').classList.remove('open');
-}
+function cerrarLoginAdmin(){ $('modal-login-admin').classList.remove('open'); }
 
 $('btn-login').addEventListener('click', async () => {
   const email = $('inp-email').value.trim();
@@ -1041,11 +1314,16 @@ function entrarPanelAdmin(){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('screen-admin').classList.add('active');
   $('admin-nombre').textContent = sesionAdmin.nombre;
+
   const hoy = hoyISO();
-  const hace7 = new Date(Date.now() - 7*86400000).toISOString().split('T')[0];
-  $('fil-inicio').value = hace7;
+  const hace14 = new Date(Date.now() - 14*86400000).toISOString().split('T')[0];
+  $('fil-inicio').value = hace14;
   $('fil-fin').value    = hoy;
+  $('nom-inicio').value = hace14;
+  $('nom-fin').value    = hoy;
+
   cargarRegistros();
+  cargarAclaracionesAdmin();
 }
 
 function cerrarSesionAdmin(){
@@ -1056,13 +1334,18 @@ function cerrarSesionAdmin(){
 }
 
 function cambiarTabAdmin(tab){
-  $('tab-btn-registros').classList.toggle('active', tab === 'registros');
-  $('tab-btn-usuarios').classList.toggle('active', tab === 'usuarios');
-  $('admin-view-registros').style.display = tab === 'registros' ? 'block' : 'none';
-  $('admin-view-usuarios').style.display  = tab === 'usuarios'  ? 'block' : 'none';
-  if (tab === 'usuarios') cargarUsuariosAdmin();
+  ['registros', 'nomina', 'aclaraciones', 'usuarios'].forEach(t => {
+    $('tab-btn-' + t).classList.toggle('active', tab === t);
+    $('admin-view-' + t).style.display = tab === t ? 'block' : 'none';
+  });
+
+  if (tab === 'registros')    cargarRegistros();
+  if (tab === 'nomina')       cargarReporteNomina();
+  if (tab === 'aclaraciones') cargarAclaracionesAdmin();
+  if (tab === 'usuarios')     cargarUsuariosAdmin();
 }
 
+// ── VISTA 1: BITÁCORA ────────────────────────────────────────
 async function cargarRegistros(){
   const tbody = $('admin-tbody');
   tbody.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Cargando…</td></tr>';
@@ -1106,11 +1389,15 @@ async function cargarRegistros(){
         <td><strong>${esc(r.nombre||r.email)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.email)}</span></td>
         <td><span class="hist-badge ${badgeClass[r.tipo]||''}">${esc(r.tipo||'—')}</span></td>
         <td>${esc((r.fecha||'—').replace("'", ''))}</td>
-        <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</td>
+        <td>
+          <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</span>
+          ${r.hora_original ? `<br><span class="audit-tag">Orig: ${esc(r.hora_original.replace("'",''))}</span>` : ''}
+        </td>
         <td>${r.latitud && r.latitud !== '0' ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Mapa</a>` : 'Tableta Fija'}</td>
         <td>
           ${r.foto_url ? `<a href="${esc(r.foto_url)}" target="_blank" class="foto-link">📷 Foto</a>` : '—'}
           ${r.similitud_facial ? `<span class="coord">Match: ${esc(r.similitud_facial)}</span>` : ''}
+          ${r.nota_admin ? `<span class="coord" style="color:var(--warn)">${esc(r.nota_admin)}</span>` : ''}
         </td>
       </tr>
     `).join('');
@@ -1119,6 +1406,228 @@ async function cargarRegistros(){
   }
 }
 
+// ── VISTA 2: CONTADOR DE NÓMINA, RETARDOS Y FALTAS ───────────
+async function cargarReporteNomina(){
+  const tbRes = $('nomina-resumen-tbody');
+  const tbInc = $('nomina-incidencias-tbody');
+  tbRes.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Calculando días, horas, retardos y faltas…</td></tr>';
+  tbInc.innerHTML = '<tr><td colspan="4" class="loading"><span class="spinner"></span> Analizando incidencias…</td></tr>';
+
+  try {
+    const res = await api({
+      action:             'reporte_nomina',
+      fecha_inicio:       $('nom-inicio').value,
+      fecha_fin:          $('nom-fin').value,
+      hora_fija_override: $('nom-hora-fija').value,
+      tolerancia_min:     $('nom-tolerancia').value
+    });
+
+    if (!res.ok){
+      tbRes.innerHTML = `<tr><td colspan="6" class="loading">${esc(res.error)}</td></tr>`;
+      tbInc.innerHTML = `<tr><td colspan="4" class="loading">${esc(res.error)}</td></tr>`;
+      return;
+    }
+
+    const resumen     = res.resumen || [];
+    const incidencias = res.incidencias || [];
+    ultimoReporteNomina = resumen;
+
+    // Totales superiores
+    const totDias     = resumen.reduce((s, r) => s + r.dias_trabajados, 0);
+    const totMin      = resumen.reduce((s, r) => s + r.minutos_laborados, 0);
+    const totRetardos = resumen.reduce((s, r) => s + r.retardos, 0);
+    const totFaltas   = resumen.reduce((s, r) => s + r.faltas, 0);
+
+    $('nom-st-dias').textContent     = totDias;
+    $('nom-st-horas').textContent    = `${Math.floor(totMin/60)}h ${totMin%60}m`;
+    $('nom-st-retardos').textContent = totRetardos;
+    $('nom-st-faltas').textContent   = totFaltas;
+
+    // Render tabla de nómina
+    if (!resumen.length){
+      tbRes.innerHTML = '<tr><td colspan="6" class="loading">Sin personal para calcular</td></tr>';
+    } else {
+      tbRes.innerHTML = resumen.map(r => `
+        <tr>
+          <td><strong>${esc(r.nombre)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.email)}</span></td>
+          <td style="font-family:var(--font-mono);font-weight:700">${esc(r.hora_entrada)} <span style="font-size:11px;color:var(--muted)">(+${res.tolerancia_aplicada}m)</span></td>
+          <td><span class="hist-badge badge-entrada">${r.dias_trabajados} día(s)</span></td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc(r.horas_formato)} <span style="font-size:11px;color:var(--muted)">(${r.horas_decimales} hrs)</span></td>
+          <td>
+            ${r.retardos > 0
+              ? `<span class="hist-badge badge-comida">${r.retardos} (${r.minutos_retardo} min)</span>`
+              : '<span style="color:var(--muted)">0</span>'}
+          </td>
+          <td>
+            ${r.faltas > 0
+              ? `<span class="hist-badge badge-salida">${r.faltas} falta(s)</span>`
+              : '<span style="color:var(--muted)">0</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Render tabla de incidencias
+    if (!incidencias.length){
+      tbInc.innerHTML = '<tr><td colspan="4" class="loading">🎉 Sin retardos ni faltas en este período</td></tr>';
+    } else {
+      const incBadge = {
+        'Retardo':    'badge-comida',
+        'Falta':      'badge-salida',
+        'Sin Salida': 'badge-comida'
+      };
+      tbInc.innerHTML = incidencias.map(inc => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-weight:700">${esc(inc.fecha)}</td>
+          <td><strong>${esc(inc.nombre)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(inc.email)}</span></td>
+          <td><span class="hist-badge ${incBadge[inc.tipo]||''}">${esc(inc.tipo)}</span></td>
+          <td>${esc(inc.detalle)}</td>
+        </tr>
+      `).join('');
+    }
+  } catch {
+    tbRes.innerHTML = '<tr><td colspan="6" class="loading">Error de conexión al calcular nómina</td></tr>';
+  }
+}
+
+function exportarNominaCSV(){
+  if (!ultimoReporteNomina.length){
+    toast('Primero presiona "Calcular Nómina"', 'error');
+    return;
+  }
+  const encabezados = ['Nombre', 'Correo', 'Hora Entrada Base', 'Dias Trabajados', 'Horas Netas (Texto)', 'Horas Decimales', 'Retardos', 'Minutos Retardo', 'Faltas'];
+  const filas = ultimoReporteNomina.map(r => [
+    `"${r.nombre.replace(/"/g, '""')}"`,
+    `"${r.email}"`,
+    `"${r.hora_entrada}"`,
+    r.dias_trabajados,
+    `"${r.horas_formato}"`,
+    r.horas_decimales,
+    r.retardos,
+    r.minutos_retardo,
+    r.faltas
+  ].join(','));
+
+  const csvContent = '\uFEFF' + [encabezados.join(','), ...filas].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `Resumen_Nomina_${$('nom-inicio').value}_a_${$('nom-fin').value}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── VISTA 3: ACLARACIONES ────────────────────────────────────
+async function cargarAclaracionesAdmin(){
+  const tbody = $('admin-acla-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Cargando aclaraciones…</td></tr>';
+
+  try {
+    const res = await api({ action: 'aclaraciones' });
+    if (!res.ok){
+      tbody.innerHTML = `<tr><td colspan="6" class="loading">${esc(res.error)}</td></tr>`;
+      return;
+    }
+
+    const lista = res.aclaraciones || [];
+    const pendientes = lista.filter(a => a.estado === 'Pendiente').length;
+    const badge = $('badge-acla-count');
+    badge.textContent = pendientes;
+    badge.style.display = pendientes > 0 ? 'inline-block' : 'none';
+
+    if (!lista.length){
+      tbody.innerHTML = '<tr><td colspan="6" class="loading">No hay solicitudes de aclaración</td></tr>';
+      return;
+    }
+
+    const estadoBadge = { 'Pendiente': 'badge-comida', 'Aprobada': 'badge-entrada', 'Rechazada': 'badge-salida' };
+
+    tbody.innerHTML = lista.map(a => {
+      const fLimpia = (a.fecha || '').replace("'", '');
+      const hLimpia = (a.hora_solicitada || '').replace("'", '');
+      const esPendiente = a.estado === 'Pendiente';
+
+      return `
+        <tr>
+          <td><strong>${esc(a.nombre)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(a.email)}</span></td>
+          <td><strong>${esc(a.tipo)}</strong><br><span style="font-size:12px;color:var(--muted)">${esc(fLimpia)}</span></td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc(hLimpia)}</td>
+          <td style="max-width:240px;white-space:normal">${esc(a.motivo)}</td>
+          <td>
+            <span class="hist-badge ${estadoBadge[a.estado]||''}">${esc(a.estado)}</span>
+            ${a.resuelto_por ? `<span class="coord">${esc(a.resuelto_por)}</span>` : ''}
+          </td>
+          <td>
+            ${esPendiente ? `
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="foto-link btn-approve" onclick='abrirModalResolver(${JSON.stringify(a)})'>✅ Cotejar</button>
+                <button class="foto-link btn-reject" onclick="rechazarAclaracion('${esc(a.id)}')">❌ Rechazar</button>
+              </div>
+            ` : '<span style="color:var(--muted);font-size:12px">Cerrada</span>'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6" class="loading">Error al cargar aclaraciones</td></tr>';
+  }
+}
+
+function abrirModalResolver(acla){
+  aclaracionEnRevision = acla;
+  const fLimpia = (acla.fecha || '').replace("'", '');
+  const hLimpia = (acla.hora_solicitada || '').replace("'", '');
+  $('res-acla-info').textContent = `${acla.nombre} · ${acla.tipo} del ${fLimpia}`;
+  $('res-hora').value = hLimpia.slice(0, 5);
+  $('res-nota').value = '';
+  $('modal-resolver-acla').classList.add('open');
+}
+
+function cerrarModalResolver(){
+  $('modal-resolver-acla').classList.remove('open');
+  aclaracionEnRevision = null;
+}
+
+$('btn-confirmar-aprobacion').addEventListener('click', async () => {
+  if (!aclaracionEnRevision) return;
+  const horaCorregida = $('res-hora').value;
+  const notaAdmin     = $('res-nota').value.trim();
+
+  if (!horaCorregida){ toast('Indica la hora oficial a aplicar', 'error'); return; }
+
+  $('btn-confirmar-aprobacion').innerHTML = '<span class="spinner"></span>';
+  $('btn-confirmar-aprobacion').disabled  = true;
+
+  try {
+    const res = await api({
+      action: 'resolver_aclaracion', id_aclaracion: aclaracionEnRevision.id,
+      decision: 'Aprobada', hora_corregida: horaCorregida, nota_admin: notaAdmin
+    });
+
+    if (res.ok){
+      toast('✅ ' + res.mensaje, 'ok', 4000);
+      cerrarModalResolver();
+      cargarAclaracionesAdmin();
+    } else {
+      toast(res.error || 'Error al aprobar', 'error');
+    }
+  } catch {
+    toast('Error de conexión', 'error');
+  }
+
+  $('btn-confirmar-aprobacion').innerHTML = '✅ Aprobar y Corregir';
+  $('btn-confirmar-aprobacion').disabled  = false;
+});
+
+async function rechazarAclaracion(id){
+  if (!confirm('¿Seguro que deseas rechazar esta aclaración?')) return;
+  const res = await api({ action: 'resolver_aclaracion', id_aclaracion: id, decision: 'Rechazada' });
+  if (res.ok){ toast('Aclaración rechazada', 'ok'); cargarAclaracionesAdmin(); }
+  else { toast(res.error || 'Error al rechazar', 'error'); }
+}
+
+// ── VISTA 4: USUARIOS, ROSTROS Y HORARIOS ────────────────────
 async function cargarUsuariosAdmin(){
   const tbody = $('admin-users-tbody');
   tbody.innerHTML = '<tr><td colspan="5" class="loading"><span class="spinner"></span> Cargando personal…</td></tr>';
@@ -1130,26 +1639,84 @@ async function cargarUsuariosAdmin(){
       return;
     }
 
-    tbody.innerHTML = (res.usuarios || []).map(u => `
-      <tr>
-        <td><strong>${esc(u.nombre)}</strong></td>
-        <td>${esc(u.email)}</td>
-        <td style="text-transform:capitalize">${esc(u.rol)}</td>
-        <td>
-          ${u.tieneRostro
-            ? '<span class="hist-badge badge-entrada">Registrado</span>'
-            : '<span class="hist-badge badge-salida">Sin rostro</span>'}
-        </td>
-        <td style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="foto-link" onclick="iniciarEnrolamientoCamara('${esc(u.email)}','${esc(u.nombre)}')">📷 Cámara</button>
-          <button class="foto-link" onclick="subirFotoParaUsuario('${esc(u.email)}')">📁 Subir foto</button>
-        </td>
-      </tr>
-    `).join('');
+    const diasNombres = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+    tbody.innerHTML = (res.usuarios || []).map(u => {
+      const descArr = (u.dias_descanso || '0').split(',').filter(x => x !== '').map(d => diasNombres[Number(d)] || '');
+      return `
+        <tr>
+          <td><strong>${esc(u.nombre)}</strong><br><span style="font-size:11px;color:var(--muted);text-transform:capitalize">${esc(u.rol)}</span></td>
+          <td>${esc(u.email)}</td>
+          <td>
+            <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc(u.hora_entrada)}</span>
+            <span class="coord">Descanso: ${esc(descArr.join(', ') || 'Ninguno')}</span>
+          </td>
+          <td>
+            ${u.tieneRostro
+              ? '<span class="hist-badge badge-entrada">Registrado</span>'
+              : '<span class="hist-badge badge-salida">Sin rostro</span>'}
+          </td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="foto-link" onclick="abrirModalHorario('${esc(u.email)}','${esc(u.nombre)}','${esc(u.hora_entrada)}','${esc(u.dias_descanso)}')">⏰ Horario</button>
+            <button class="foto-link" onclick="iniciarEnrolamientoCamara('${esc(u.email)}','${esc(u.nombre)}')">📷 Cámara</button>
+            <button class="foto-link" onclick="subirFotoParaUsuario('${esc(u.email)}')">📁 Foto</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   } catch {
     tbody.innerHTML = '<tr><td colspan="5" class="loading">Error al cargar usuarios</td></tr>';
   }
 }
+
+function abrirModalHorario(email, nombre, horaActual, descansoActual){
+  emailHorarioEditar = email;
+  $('hor-emp-info').textContent = `${nombre} (${email})`;
+  $('hor-entrada').value = horaActual || '09:00';
+
+  const seleccionados = String(descansoActual || '0').split(',').map(s => s.trim());
+  document.querySelectorAll('#hor-dias-descanso input[type=checkbox]').forEach(chk => {
+    chk.checked = seleccionados.includes(chk.value);
+  });
+
+  $('modal-horario').classList.add('open');
+}
+
+function cerrarModalHorario(){
+  $('modal-horario').classList.remove('open');
+  emailHorarioEditar = null;
+}
+
+$('btn-guardar-horario').addEventListener('click', async () => {
+  if (!emailHorarioEditar) return;
+  const hora = $('hor-entrada').value || '09:00';
+  const dias = Array.from(document.querySelectorAll('#hor-dias-descanso input[type=checkbox]:checked'))
+    .map(c => c.value).join(',');
+
+  $('btn-guardar-horario').innerHTML = '<span class="spinner"></span>';
+  $('btn-guardar-horario').disabled  = true;
+
+  try {
+    const res = await api({
+      action: 'guardar_horario',
+      email_objetivo: emailHorarioEditar,
+      hora_entrada: hora,
+      dias_descanso: dias
+    });
+    if (res.ok){
+      toast('✅ ' + res.mensaje, 'ok');
+      cerrarModalHorario();
+      cargarUsuariosAdmin();
+    } else {
+      toast(res.error || 'Error al guardar', 'error');
+    }
+  } catch {
+    toast('Error de conexión', 'error');
+  }
+
+  $('btn-guardar-horario').innerHTML = 'Guardar Horario';
+  $('btn-guardar-horario').disabled  = false;
+});
 
 async function iniciarEnrolamientoCamara(email, nombre){
   modoCamara = 'enrolar';
@@ -1166,19 +1733,9 @@ $('btn-guardar-rostro').addEventListener('click', async () => {
   $('btn-guardar-rostro').innerHTML = '<span class="spinner"></span>';
   $('btn-guardar-rostro').disabled = true;
 
-  const res = await api({
-    action: 'guardar_rostro',
-    email_objetivo: emailEnrolar,
-    descriptor: descriptorEnrolar
-  });
-
-  if (res.ok) {
-    toast(res.mensaje, 'ok');
-    cerrarModalCamara();
-    cargarUsuariosAdmin();
-  } else {
-    toast(res.error || 'Error al guardar', 'error');
-  }
+  const res = await api({ action: 'guardar_rostro', email_objetivo: emailEnrolar, descriptor: descriptorEnrolar });
+  if (res.ok) { toast(res.mensaje, 'ok'); cerrarModalCamara(); cargarUsuariosAdmin(); }
+  else { toast(res.error || 'Error al guardar', 'error'); }
 
   $('btn-guardar-rostro').innerHTML = 'Guardar Rostro';
   $('btn-guardar-rostro').disabled = false;
@@ -1203,10 +1760,7 @@ $('inp-foto-archivo').addEventListener('change', async (e) => {
       .withFaceLandmarks()
       .withFaceDescriptor();
 
-    if (!deteccion) {
-      toast('No se detectó un rostro claro en esa imagen.', 'error', 4000);
-      return;
-    }
+    if (!deteccion) { toast('No se detectó un rostro claro en esa imagen.', 'error', 4000); return; }
 
     const res = await api({
       action: 'guardar_rostro',
@@ -1214,12 +1768,8 @@ $('inp-foto-archivo').addEventListener('change', async (e) => {
       descriptor: Array.from(deteccion.descriptor)
     });
 
-    if (res.ok) {
-      toast('Rostro registrado correctamente', 'ok');
-      cargarUsuariosAdmin();
-    } else {
-      toast(res.error || 'Error al guardar', 'error');
-    }
+    if (res.ok) { toast('Rostro registrado correctamente', 'ok'); cargarUsuariosAdmin(); }
+    else { toast(res.error || 'Error al guardar', 'error'); }
   } catch (err) {
     toast('Error procesando imagen: ' + err.message, 'error');
   }
