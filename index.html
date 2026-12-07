@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Checador">
 <link rel="manifest" href="manifest.json">
-<title>Checador Biométrico · Kiosco y Nómina</title>
+<title>Checador Biométrico Móvil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -61,53 +61,53 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 /* ── HEADER SUPERIOR ────────────────────────────── */
 .header{
   background:var(--primary);border-bottom:3px solid var(--accent-ind);
-  padding:12px 20px;padding-top:max(12px, env(safe-area-inset-top));
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;padding-top:max(12px, env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
   position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(9, 25, 41, 0.2);
 }
-.header-left{display:flex;align-items:center;gap:12px}
+.header-left{display:flex;align-items:center;gap:10px}
 .brand-icon{
-  width:40px;height:40px;border-radius:9px;background:rgba(255,255,255,0.1);
+  width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,0.1);
   border:1px solid rgba(245, 158, 11, 0.65);color:var(--accent-ind);
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .header-info{display:flex;flex-direction:column}
-.header-name{font-family:var(--font-head);font-weight:800;font-size:16px;color:#ffffff;line-height:1.2}
-.header-role{font-size:11px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.6px}
+.header-name{font-family:var(--font-head);font-weight:800;font-size:15px;color:#ffffff;line-height:1.2}
+.header-role{font-size:11px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.5px}
 
 .btn-header{
   background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);
-  color:#ffffff;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;
+  color:#ffffff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;
   text-transform:uppercase;letter-spacing:0.4px;cursor:pointer;transition:all .18s;
-  display:inline-flex;align-items:center;gap:6px;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
 }
 .btn-header:hover{background:var(--accent-ind);color:var(--navy-dark);border-color:var(--accent-ind)}
 .btn-logout:hover{background:var(--danger);border-color:var(--danger);color:#fff}
 
-/* ── PANTALLA KIOSCO (TABLETA FIJA) ─────────────── */
-.kiosk-body{
-  flex:1;padding:1.5rem 1.25rem 2.5rem;max-width:600px;margin:0 auto;width:100%;
+/* ── PANTALLA PRINCIPAL MÓVIL ───────────────────── */
+.main-body{
+  flex:1;padding:1.25rem 1rem 2.25rem;max-width:540px;margin:0 auto;width:100%;
   display:flex;flex-direction:column;justify-content:center;
 }
 .hero-clock{
   background:var(--navy-dark);border:1px solid #1e3a5f;border-top:4px solid var(--accent-ind);
-  border-radius:14px;padding:1.65rem 1.5rem;margin-bottom:1.5rem;text-align:center;
+  border-radius:14px;padding:1.45rem 1.2rem;margin-bottom:1.25rem;text-align:center;
   box-shadow:var(--shadow-md);
 }
 .clock-greeting{
-  font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--accent-ind);
+  font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--accent-ind);
   text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;
 }
 .clock-time{
-  font-family:var(--font-mono);font-size:48px;font-weight:700;letter-spacing:1.5px;
+  font-family:var(--font-mono);font-size:42px;font-weight:700;letter-spacing:1px;
   font-variant-numeric:tabular-nums;color:#ffffff;line-height:1.05;margin:6px 0;
 }
 .clock-date{font-size:13px;color:#cbd5e1;text-transform:capitalize;font-weight:500}
 
-.kiosk-status-bar{
-  display:inline-flex;align-items:center;gap:8px;margin-top:1rem;
+.sys-status-bar{
+  display:inline-flex;align-items:center;gap:8px;margin-top:.9rem;
   background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);
-  padding:6px 14px;border-radius:6px;font-size:12px;color:#cbd5e1;
+  padding:6px 12px;border-radius:6px;font-size:12px;color:#cbd5e1;
 }
 .dot{width:9px;height:9px;border-radius:50%;background:#64748b;flex-shrink:0}
 .dot.ok{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.6)}
@@ -115,11 +115,11 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 .dot.err{background:#ef4444}
 
 .btn-scan-hero{
-  width:100%;padding:1.45rem 1.5rem;border:none;border-radius:14px;
+  width:100%;padding:1.35rem 1.25rem;border:none;border-radius:14px;
   background:var(--primary);color:#ffffff;border-bottom:4px solid var(--navy-dark);
   box-shadow:var(--shadow-md);cursor:pointer;transition:all .18s;
-  display:flex;align-items:center;justify-content:center;gap:14px;
-  font-family:var(--font-head);font-size:19px;font-weight:800;letter-spacing:0.3px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:0.2px;
 }
 .btn-scan-hero:hover:not(:disabled){background:var(--primary-hover);transform:translateY(-2px)}
 .btn-scan-hero:active:not(:disabled){transform:scale(.99)}
@@ -127,35 +127,41 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 
 .identified-card{
   background:var(--surface);border:2px solid var(--primary);border-radius:14px;
-  padding:1.35rem;box-shadow:var(--shadow-md);display:none;animation:fadeIn .25s ease;
+  padding:1.25rem;box-shadow:var(--shadow-md);display:none;animation:fadeIn .25s ease;
 }
 .id-header{
-  display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid var(--border);padding-bottom:.9rem;margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid var(--border);padding-bottom:.85rem;margin-bottom:.9rem;
 }
-.id-user-name{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--primary)}
+.id-user-name{font-family:var(--font-head);font-size:19px;font-weight:800;color:var(--primary)}
 .id-match-badge{
   background:var(--success-bg);color:var(--success);border:1px solid #bbf7d0;
-  padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;
+  padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;white-space:nowrap;
+}
+
+.gps-mini-bar{
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+  color:var(--muted);background:var(--surface2);border:1px solid var(--border);
+  padding:7px 11px;border-radius:8px;margin-bottom:.9rem;
 }
 
 .check-grid{display:grid;gap:.75rem;margin-bottom:1rem}
 .check-card{
   background:var(--surface);border:1.5px solid var(--border);border-left-width:6px;
-  border-radius:10px;padding:1rem 1.15rem;cursor:pointer;transition:all .18s;
-  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);
+  border-radius:10px;padding:1rem;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);
 }
 #card-entrada{border-left-color:var(--success)}
 #card-comida{border-left-color:var(--accent-ind)}
 #card-salida{border-left-color:var(--danger)}
 .check-card:hover:not(.disabled){border-color:var(--primary);transform:translateY(-1px);box-shadow:var(--shadow-md)}
 .check-card.disabled{opacity:.48;cursor:not-allowed;background:var(--surface2);border-left-color:#94a3b8 !important;pointer-events:none}
-.check-icon{width:44px;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;font-weight:800}
+.check-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;font-weight:800}
 .icon-entrada{background:var(--success-bg);color:var(--success)}
 .icon-comida{background:var(--warn-bg);color:var(--warn)}
 .icon-salida{background:var(--danger-bg);color:var(--danger)}
 .check-info{flex:1}
-.check-title{font-family:var(--font-head);font-weight:700;font-size:16px;color:var(--text)}
+.check-title{font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--text)}
 .check-desc{font-size:12px;color:var(--muted)}
 .check-time{font-family:var(--font-mono);font-size:11px;color:var(--primary);font-weight:700;margin-top:3px}
 
@@ -184,11 +190,11 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 .modal{
   background:var(--surface);border-top:4px solid var(--accent-ind);
   border-radius:14px;width:100%;max-width:440px;
-  padding:1.45rem;box-shadow:var(--shadow-md);animation:fadeIn .2s ease;
+  padding:1.35rem;box-shadow:var(--shadow-md);animation:fadeIn .2s ease;
   max-height:92vh;overflow-y:auto;
 }
-.modal-title{font-family:var(--font-head);font-weight:800;font-size:18px;color:var(--primary);margin-bottom:.25rem;text-transform:uppercase}
-.modal-sub{font-size:13px;color:var(--muted);margin-bottom:1rem;font-weight:500}
+.modal-title{font-family:var(--font-head);font-weight:800;font-size:17px;color:var(--primary);margin-bottom:.2rem;text-transform:uppercase}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:.95rem;font-weight:500}
 
 .cam-wrap{
   position:relative;border-radius:10px;overflow:hidden;background:var(--navy-dark);
@@ -198,7 +204,7 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 #canvas{display:none}
 #foto-preview{width:100%;height:100%;object-fit:cover;display:none}
 .face-guide{
-  position:absolute;inset:14% 26%;border:3px dashed rgba(245, 158, 11, 0.85);
+  position:absolute;inset:12% 24%;border:3px dashed rgba(245, 158, 11, 0.85);
   border-radius:50%;pointer-events:none;transition:all .2s ease;
 }
 .face-guide.scanning{animation:pulseGuide 1.4s infinite}
@@ -209,10 +215,10 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 }
 
 .cam-btn{
-  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
-  width:60px;height:60px;border-radius:50%;border:3px solid #fff;
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  width:58px;height:58px;border-radius:50%;border:3px solid #fff;
   background:rgba(15, 41, 66, 0.82);cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:22px;
+  display:flex;align-items:center;justify-content:center;font-size:21px;
   box-shadow:0 4px 16px rgba(0,0,0,.45);
 }
 .cam-btn:disabled{opacity:0.45;cursor:not-allowed}
@@ -220,10 +226,10 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 .status-row{
   display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);font-weight:600;
   background:var(--surface2);border:1.5px solid var(--border);
-  padding:9px 13px;border-radius:8px;margin-bottom:.85rem;
+  padding:9px 12px;border-radius:8px;margin-bottom:.85rem;
 }
 
-.field{display:flex;flex-direction:column;gap:5px;margin-bottom:.95rem}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:.9rem}
 .field label{font-size:12px;color:var(--text);font-weight:700;text-transform:uppercase}
 .field input, .field select, .field textarea{
   width:100%;background:#fff;border:1.5px solid var(--border-strong);border-radius:8px;
@@ -245,12 +251,12 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 }
 
 /* ── PANEL ADMIN ────────────────────────────────── */
-.admin-body{flex:1;padding:1.5rem 1.25rem 3rem;overflow-y:auto;max-width:1120px;margin:0 auto;width:100%}
-.admin-tabs{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.admin-body{flex:1;padding:1.25rem 1rem 3rem;overflow-y:auto;max-width:1120px;margin:0 auto;width:100%}
+.admin-tabs{display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap}
 .tab-btn{
-  padding:10px 16px;border-radius:9px;border:1.5px solid var(--border-strong);
+  padding:9px 14px;border-radius:9px;border:1.5px solid var(--border-strong);
   background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;
-  display:inline-flex;align-items:center;gap:8px;
+  display:inline-flex;align-items:center;gap:7px;
 }
 .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .badge-count{
@@ -258,44 +264,44 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
   padding:2px 7px;border-radius:999px;display:none;
 }
 
-.stats-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:.85rem;margin-bottom:1.25rem}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:.75rem;margin-bottom:1.2rem}
 .stat-card{
   background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--primary);
-  border-radius:10px;padding:1rem;text-align:center;box-shadow:var(--shadow-sm);
+  border-radius:10px;padding:.95rem;text-align:center;box-shadow:var(--shadow-sm);
 }
 .stat-card.warn{border-top-color:var(--accent-ind)}
 .stat-card.danger{border-top-color:var(--danger)}
 .stat-card.ok{border-top-color:var(--success)}
-.stat-num{font-family:var(--font-mono);font-size:26px;font-weight:700;color:var(--primary)}
+.stat-num{font-family:var(--font-mono);font-size:25px;font-weight:700;color:var(--primary)}
 .stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase}
 
 .admin-toolbar{
-  display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:flex-end;
-  background:var(--surface);border:1px solid var(--border);padding:.95rem;border-radius:10px;
+  display:flex;gap:.7rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:flex-end;
+  background:var(--surface);border:1px solid var(--border);padding:.9rem;border-radius:10px;
 }
 .tb-group{display:flex;flex-direction:column;gap:4px}
 .tb-group label{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:0.4px}
 .admin-toolbar input[type=date], .admin-toolbar input[type=time], .admin-toolbar input[type=number]{
   background:#fff;border:1.5px solid var(--border-strong);border-radius:8px;
-  padding:7px 11px;font-size:13px;font-weight:600;color:var(--text);
+  padding:7px 10px;font-size:13px;font-weight:600;color:var(--text);
 }
 .btn-excel{background:var(--success);color:#fff}
 .btn-refresh{background:var(--surface2);color:var(--primary);border:1.5px solid var(--border-strong)}
 
 .sub-header{
   font-family:var(--font-head);font-size:13px;font-weight:800;text-transform:uppercase;
-  color:var(--primary);margin:1.5rem 0 .65rem;letter-spacing:0.6px;
+  color:var(--primary);margin:1.4rem 0 .6rem;letter-spacing:0.5px;
 }
 
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:720px}
+table{width:100%;border-collapse:collapse;min-width:700px}
 thead{background:var(--primary);color:#ffffff}
-th{text-align:left;padding:12px 15px;font-size:11px;font-weight:700;text-transform:uppercase;color:#e2e8f0;white-space:nowrap}
-td{padding:11px 15px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+th{text-align:left;padding:12px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#e2e8f0;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
 tbody tr:nth-child(even) td{background:#f8fafc}
 .hist-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;
+  display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;
   font-size:11px;font-weight:700;text-transform:uppercase;
 }
 .badge-entrada{background:var(--success-bg);color:var(--success)}
@@ -312,7 +318,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 .btn-reject{background:var(--danger-bg);color:var(--danger);border-color:#fca5a5}
 .btn-reject:hover{background:var(--danger);color:#fff}
 
-.loading{text-align:center;color:var(--muted);padding:2.5rem;font-size:14px}
+.loading{text-align:center;color:var(--muted);padding:2.2rem;font-size:14px}
 .coord{font-family:var(--font-mono);font-size:10px;color:var(--muted);display:block;margin-top:3px}
 .audit-tag{
   display:inline-block;margin-top:3px;font-size:11px;color:var(--warn);
@@ -321,10 +327,11 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
 /* ── TOAST & SPINNER ────────────────────────────── */
 .toast{
-  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(120px);
+  position:fixed;bottom:max(1.25rem, env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%) translateY(120px);
   background:var(--navy-dark);color:#fff;border-left:4px solid var(--accent-ind);
-  padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:200;
-  transition:transform .3s ease;white-space:nowrap;max-width:92vw;box-shadow:var(--shadow-md);
+  padding:12px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:200;
+  transition:transform .3s ease;max-width:92vw;text-align:center;box-shadow:var(--shadow-md);
 }
 .toast.show{transform:translateX(-50%) translateY(0)}
 .toast.ok{background:var(--primary);border-left-color:#22c55e}
@@ -341,55 +348,63 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 <body>
 
 <!-- ═══════════════════════════════════════════════
-     PANTALLA PRINCIPAL: MODO KIOSCO (TABLETA FIJA)
+     PANTALLA PRINCIPAL: CHECADOR MÓVIL UNIVERSAL
 ════════════════════════════════════════════════ -->
-<section id="screen-kiosco" class="screen active">
+<section id="screen-main" class="screen active">
   <div class="header">
     <div class="header-left">
       <div class="brand-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"/>
           <polyline points="12 7 12 12 15.5 14"/>
         </svg>
       </div>
       <div class="header-info">
         <span class="header-name">Control de Asistencia</span>
-        <span class="header-role">Terminal Biométrica Automática</span>
+        <span class="header-role">Checador Biométrico Móvil</span>
       </div>
     </div>
     <button class="btn-header" onclick="abrirLoginAdmin()">🔒 Admin</button>
   </div>
 
-  <div class="kiosk-body">
+  <div class="main-body">
     <div class="hero-clock">
-      <div class="clock-greeting" id="kiosk-saludo">Bienvenido</div>
+      <div class="clock-greeting" id="main-saludo">Bienvenido</div>
       <div class="clock-time" id="reloj-vivo">00:00:00</div>
-      <div class="clock-date" id="kiosk-fecha">—</div>
+      <div class="clock-date" id="main-fecha">—</div>
 
-      <div class="kiosk-status-bar">
-        <span class="dot warn" id="kiosk-sys-dot"></span>
-        <span id="kiosk-sys-text">Iniciando reconocimiento facial…</span>
+      <div class="sys-status-bar">
+        <span class="dot warn" id="sys-dot"></span>
+        <span id="sys-text">Iniciando reconocimiento facial…</span>
       </div>
     </div>
 
-    <div id="kiosk-step-scan">
+    <!-- Paso 1: Botón para escanear rostro desde cualquier teléfono -->
+    <div id="step-scan">
       <button class="btn-scan-hero" id="btn-iniciar-escaneo" onclick="abrirModalEscaneo()" disabled>
         <span>📷</span>
         <span>Identificarme y Checar</span>
       </button>
     </div>
 
-    <div class="identified-card" id="kiosk-step-actions">
+    <!-- Paso 2: Empleado identificado -->
+    <div class="identified-card" id="step-actions">
       <div class="id-header">
         <div>
-          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Personal Identificado</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Identidad Verificada</div>
           <div class="id-user-name" id="id-nombre">—</div>
         </div>
         <span class="id-match-badge" id="id-similitud">95% Match</span>
       </div>
 
+      <!-- Indicador de GPS del teléfono -->
+      <div class="gps-mini-bar">
+        <span class="dot warn" id="gps-dot"></span>
+        <span id="gps-text">Obteniendo ubicación GPS del teléfono…</span>
+      </div>
+
       <div class="check-grid">
-        <div class="check-card" id="card-entrada" onclick="ejecutarChecadaKiosco('Entrada')">
+        <div class="check-card" id="card-entrada" onclick="ejecutarChecada('Entrada')">
           <div class="check-icon icon-entrada">↗</div>
           <div class="check-info">
             <div class="check-title">Entrada</div>
@@ -398,7 +413,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
           </div>
         </div>
 
-        <div class="check-card disabled" id="card-comida" onclick="ejecutarChecadaKiosco('Comida')">
+        <div class="check-card disabled" id="card-comida" onclick="ejecutarChecada('Comida')">
           <div class="check-icon icon-comida">◉</div>
           <div class="check-info">
             <div class="check-title" id="title-comida">Hora de comida</div>
@@ -407,7 +422,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
           </div>
         </div>
 
-        <div class="check-card disabled" id="card-salida" onclick="ejecutarChecadaKiosco('Salida')">
+        <div class="check-card disabled" id="card-salida" onclick="ejecutarChecada('Salida')">
           <div class="check-icon icon-salida">↙</div>
           <div class="check-info">
             <div class="check-title">Salida</div>
@@ -419,7 +434,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
       <div class="action-footer-btns">
         <button class="btn btn-aclaracion" onclick="abrirModalAclaracion()">📝 Enviar Aclaración / Corregir Hora</button>
-        <button class="btn btn-cancel" onclick="resetearKiosco()">Cancelar / Cambiar persona</button>
+        <button class="btn btn-cancel" onclick="resetearPantalla()">Salir / Cambiar persona</button>
       </div>
     </div>
   </div>
@@ -437,7 +452,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
         <span class="header-role" id="admin-nombre">—</span>
       </div>
     </div>
-    <button class="btn-header btn-logout" onclick="cerrarSesionAdmin()">Volver al Checador</button>
+    <button class="btn-header btn-logout" onclick="cerrarSesionAdmin()">Cerrar Admin</button>
   </div>
 
   <div class="admin-body">
@@ -480,7 +495,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
                 <th>Movimiento</th>
                 <th>Fecha</th>
                 <th>Hora</th>
-                <th>Ubicación</th>
+                <th>Ubicación GPS</th>
                 <th>Evidencia / Auditoría</th>
               </tr>
             </thead>
@@ -494,7 +509,6 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
     <!-- VISTA 2: NÓMINA, RETARDOS Y FALTAS -->
     <div id="admin-view-nomina" style="display:none">
-      <!-- Controles de cálculo -->
       <div class="admin-toolbar">
         <div class="tb-group">
           <label>Inicio Período</label>
@@ -504,24 +518,23 @@ tbody tr:nth-child(even) td{background:#f8fafc}
           <label>Fin Período</label>
           <input type="date" id="nom-fin">
         </div>
-        <div class="tb-group" title="Si la eliges manualmente, evaluará a todos con esta hora de entrada; si la dejas vacía, usará el horario individual de cada empleado.">
-          <label>Hora Entrada Fija (Manual)</label>
+        <div class="tb-group" title="Si seleccionas una hora aquí, se aplicará a todos; si la borras, se usará el horario individual de cada empleado.">
+          <label>Hora Entrada Fija</label>
           <input type="time" id="nom-hora-fija" value="09:00">
         </div>
         <div class="tb-group">
           <label>Tolerancia (Min)</label>
-          <input type="number" id="nom-tolerancia" value="10" min="0" max="60" style="width:82px">
+          <input type="number" id="nom-tolerancia" value="10" min="0" max="60" style="width:80px">
         </div>
         <button class="btn btn-sm btn-primary" onclick="cargarReporteNomina()" style="width:auto">⚡ Calcular Nómina</button>
-        <button class="btn btn-sm btn-excel" onclick="exportarNominaCSV()" style="margin-left:auto">⬇ Exportar Nómina CSV</button>
+        <button class="btn btn-sm btn-excel" onclick="exportarNominaCSV()" style="margin-left:auto">⬇ Exportar CSV</button>
       </div>
 
-      <!-- KPIs del período -->
       <div class="stats-row">
-        <div class="stat-card ok"><div class="stat-num" id="nom-st-dias">0</div><div class="stat-lbl">Días Trabajados (Total)</div></div>
-        <div class="stat-card"><div class="stat-num" id="nom-st-horas">0h</div><div class="stat-lbl">Horas Netas Acumuladas</div></div>
-        <div class="stat-card warn"><div class="stat-num" id="nom-st-retardos">0</div><div class="stat-lbl">Retardos (+Tolerancia)</div></div>
-        <div class="stat-card danger"><div class="stat-num" id="nom-st-faltas">0</div><div class="stat-lbl">Faltas Registradas</div></div>
+        <div class="stat-card ok"><div class="stat-num" id="nom-st-dias">0</div><div class="stat-lbl">Días Trabajados</div></div>
+        <div class="stat-card"><div class="stat-num" id="nom-st-horas">0h</div><div class="stat-lbl">Horas Netas</div></div>
+        <div class="stat-card warn"><div class="stat-num" id="nom-st-retardos">0</div><div class="stat-lbl">Retardos</div></div>
+        <div class="stat-card danger"><div class="stat-num" id="nom-st-faltas">0</div><div class="stat-lbl">Faltas</div></div>
       </div>
 
       <div class="sub-header">💰 Contador de Nómina por Empleado</div>
@@ -545,7 +558,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
         </div>
       </div>
 
-      <div class="sub-header">🚨 Detalle de Incidencias (Retardos, Faltas y Salidas Pendientes)</div>
+      <div class="sub-header">🚨 Detalle de Incidencias</div>
       <div class="table-wrap">
         <div class="table-scroll">
           <table>
@@ -620,7 +633,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 <div class="modal-overlay" id="modal-camara">
   <div class="modal">
     <div class="modal-title" id="cam-title">Identificación Facial</div>
-    <div class="modal-sub" id="cam-sub">Mira de frente a la cámara; te reconoceremos automáticamente</div>
+    <div class="modal-sub" id="cam-sub">Mira de frente a la cámara de tu teléfono</div>
 
     <div class="cam-wrap">
       <video id="video" autoplay playsinline muted></video>
@@ -643,7 +656,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 </div>
 
 <!-- ═══════════════════════════════════════════════
-     MODAL 2: ENVIAR ACLARACIÓN (KIOSCO)
+     MODAL 2: ENVIAR ACLARACIÓN
 ════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modal-aclaracion">
   <div class="modal">
@@ -673,7 +686,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
     <div class="field">
       <label for="acla-motivo">Motivo de la aclaración</label>
-      <textarea id="acla-motivo" rows="3" placeholder="Ej. Llegué a las 08:55 pero falló la luz…"></textarea>
+      <textarea id="acla-motivo" rows="3" placeholder="Ej. Sin señal en ruta / Olvidé checar regreso de comida…"></textarea>
     </div>
 
     <div style="display:flex;gap:10px">
@@ -770,10 +783,9 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
 <script>
 // ══════════════════════════════════════════════
-// CONFIGURACIÓN
+// CONFIGURACIÓN (SIN BLOQUEO DE DISPOSITIVO)
 // ══════════════════════════════════════════════
 const API_URL    = 'https://script.google.com/macros/s/AKfycbw1AeZw2Rk8qf9cY82gtyarAqb4bUAJgDSCQbHOkTDnlTb9Bdd67wnBQ4PXtYym-A2hlA/exec';
-const KIOSK_KEY  = 'KIOSCO_FERRECORRECAMINOS_2026';
 const MODELS_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
 const UMBRAL_DISTANCIA = 0.52;
 
@@ -783,7 +795,7 @@ const UMBRAL_DISTANCIA = 0.52;
 let sesionAdmin = null;
 let faceMatcher = null;
 let empleadosMap = {};
-let coordsKiosco = { lat: 0, lng: 0 };
+let coordsActuales = { lat: '', lng: '' };
 
 let empleadoActual = null;
 let stream = null;
@@ -831,7 +843,7 @@ async function api(body){
 }
 
 // ══════════════════════════════════════════════
-// RELOJ EN VIVO Y GPS
+// RELOJ EN VIVO Y GPS EN TIEMPO REAL DEL TELÉFONO
 // ══════════════════════════════════════════════
 function actualizarReloj(){
   const ahora = new Date();
@@ -839,27 +851,46 @@ function actualizarReloj(){
   $('reloj-vivo').textContent = ahora.toLocaleTimeString('es-MX', {
     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
   });
-  $('kiosk-saludo').textContent = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
-  $('kiosk-fecha').textContent  = ahora.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' });
+  $('main-saludo').textContent = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+  $('main-fecha').textContent  = ahora.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' });
 }
 setInterval(actualizarReloj, 1000);
 actualizarReloj();
 
-function iniciarGPSKiosco(){
-  if (!navigator.geolocation) return;
+function obtenerGPSMovil(){
+  coordsActuales = { lat: '', lng: '' };
+  $('gps-dot').className = 'dot warn';
+  $('gps-text').textContent = 'Obteniendo ubicación GPS del teléfono…';
+
+  if (!navigator.geolocation){
+    $('gps-dot').className = 'dot err';
+    $('gps-text').textContent = 'GPS no soportado en este navegador';
+    return;
+  }
+
   navigator.geolocation.getCurrentPosition(
-    pos => { coordsKiosco = { lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) }; },
-    () => {},
-    { enableHighAccuracy: true, timeout: 10000 }
+    pos => {
+      coordsActuales = {
+        lat: pos.coords.latitude.toFixed(6),
+        lng: pos.coords.longitude.toFixed(6)
+      };
+      $('gps-dot').className = 'dot ok';
+      $('gps-text').textContent = `Ubicación GPS lista (±${Math.round(pos.coords.accuracy)} m)`;
+    },
+    () => {
+      $('gps-dot').className = 'dot err';
+      $('gps-text').textContent = 'Sin permiso de GPS (se registrará sin mapa)';
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 
 // ══════════════════════════════════════════════
 // INICIALIZAR IA Y BASE DE ROSTROS
 // ══════════════════════════════════════════════
-async function inicializarKiosco(){
-  $('kiosk-sys-dot').className = 'dot warn';
-  $('kiosk-sys-text').textContent = 'Cargando modelos biométricos y personal…';
+async function inicializarApp(){
+  $('sys-dot').className = 'dot warn';
+  $('sys-text').textContent = 'Cargando reconocimiento facial…';
   $('btn-iniciar-escaneo').disabled = true;
 
   try {
@@ -876,7 +907,7 @@ async function inicializarKiosco(){
         faceapi.nets.faceLandmark68Net.loadFromUri(MODELS_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODELS_URL)
       ]),
-      api({ action: 'kiosco_rostros', kiosk_key: KIOSK_KEY })
+      api({ action: 'obtener_rostros' })
     ]);
 
     if (!resRostros.ok) throw new Error(resRostros.error || 'Error al cargar base facial');
@@ -898,30 +929,31 @@ async function inicializarKiosco(){
 
     if (labeledDescriptors.length === 0) {
       faceMatcher = null;
-      $('kiosk-sys-dot').className = 'dot warn';
-      $('kiosk-sys-text').textContent = 'Sin rostros registrados. Entra a 🔒 Admin para dar de alta personal.';
+      $('sys-dot').className = 'dot warn';
+      $('sys-text').textContent = 'Sin rostros registrados. Entra a 🔒 Admin para registrar personal.';
       $('btn-iniciar-escaneo').disabled = true;
     } else {
       faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, UMBRAL_DISTANCIA);
-      $('kiosk-sys-dot').className = 'dot ok';
-      $('kiosk-sys-text').textContent = `Sistema listo · ${labeledDescriptors.length} empleado(s) activos`;
+      $('sys-dot').className = 'dot ok';
+      $('sys-text').textContent = `Listo para checar · ${labeledDescriptors.length} perfil(es) activos`;
       $('btn-iniciar-escaneo').disabled = false;
     }
   } catch (err) {
-    $('kiosk-sys-dot').className = 'dot err';
-    $('kiosk-sys-text').textContent = 'Error: ' + err.message;
+    $('sys-dot').className = 'dot err';
+    $('sys-text').textContent = 'Error: ' + err.message;
   }
 }
 
 // ══════════════════════════════════════════════
-// ESCANEO AUTOMÁTICO EN VIVO
+// ESCANEO AUTOMÁTICO EN VIVO DESDE CUALQUIER CELULAR
 // ══════════════════════════════════════════════
 async function abrirModalEscaneo(){
   if (!faceMatcher) return;
   modoCamara = 'identificar';
   $('cam-title').textContent = 'Identificación Automática';
-  $('cam-sub').textContent   = 'Mira de frente a la cámara; te reconoceremos automáticamente';
+  $('cam-sub').textContent   = 'Mira de frente a tu cámara; te reconoceremos automáticamente';
   $('btn-guardar-rostro').style.display = 'none';
+  obtenerGPSMovil(); // Solicita GPS en paralelo mientras escanea la cara
   await abrirCamaraBase(true);
 }
 
@@ -936,7 +968,7 @@ async function abrirCamaraBase(automatico = false){
   $('btn-capturar').disabled      = false;
   $('cam-dot').className = 'dot warn';
   $('cam-status-text').textContent = automatico
-    ? 'Buscando rostro en vivo… mira dentro del círculo'
+    ? 'Buscando tu rostro… encuádralo en el óvalo'
     : 'Cámara lista. Presiona 📷 para capturar.';
 
   try {
@@ -956,7 +988,7 @@ async function abrirCamaraBase(automatico = false){
     }
   } catch (e) {
     $('cam-dot').className = 'dot err';
-    $('cam-status-text').textContent = 'Error de cámara: ' + e.message;
+    $('cam-status-text').textContent = 'Permite el acceso a la cámara: ' + e.message;
   }
 }
 
@@ -981,7 +1013,7 @@ function iniciarEscaneoEnVivo(){
         ultimoEmailVisto = null;
         $('face-guide').className = 'face-guide scanning';
         $('cam-dot').className = 'dot warn';
-        $('cam-status-text').textContent = 'Buscando rostro… acércate un poco más a la cámara';
+        $('cam-status-text').textContent = 'Buscando rostro… acércate un poco más';
         procesandoFrame = false;
         return;
       }
@@ -1048,10 +1080,10 @@ async function finalizarIdentificacionAutomatica(emp, pctSimilitud){
   detenerCamara();
 
   empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
-  $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Cargando tus opciones…`;
+  $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Consultando tu jornada…`;
 
   try {
-    const estadoRes = await api({ action: 'kiosco_estado', kiosk_key: KIOSK_KEY, email: emp.email });
+    const estadoRes = await api({ action: 'estado_hoy', email: emp.email });
     cerrarModalCamara();
     mostrarOpcionesEmpleado(estadoRes.ok ? estadoRes.registros : []);
   } catch (err) {
@@ -1107,7 +1139,7 @@ $('btn-capturar').addEventListener('click', async () => {
     const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - match.distance) * 100)));
     empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
 
-    const estadoRes = await api({ action: 'kiosco_estado', kiosk_key: KIOSK_KEY, email: emp.email });
+    const estadoRes = await api({ action: 'estado_hoy', email: emp.email });
     cerrarModalCamara();
     mostrarOpcionesEmpleado(estadoRes.ok ? estadoRes.registros : []);
   } catch (err) {
@@ -1127,8 +1159,8 @@ function detenerCamara(){
 }
 
 function mostrarOpcionesEmpleado(registrosHoy){
-  $('kiosk-step-scan').style.display    = 'none';
-  $('kiosk-step-actions').style.display = 'block';
+  $('step-scan').style.display    = 'none';
+  $('step-actions').style.display = 'block';
 
   $('id-nombre').textContent    = empleadoActual.nombre;
   $('id-similitud').textContent = `${empleadoActual.similitud}% Match`;
@@ -1171,10 +1203,10 @@ function mostrarOpcionesEmpleado(registrosHoy){
   $('time-salida').textContent = regSalida ? ('REGISTRADO: ' + regSalida.hora.replace("'", '')) : '';
 
   clearTimeout(timerAutoReset);
-  timerAutoReset = setTimeout(resetearKiosco, 40000);
+  timerAutoReset = setTimeout(resetearPantalla, 45000);
 }
 
-async function ejecutarChecadaKiosco(tipo){
+async function ejecutarChecada(tipo){
   if (!empleadoActual) return;
   clearTimeout(timerAutoReset);
 
@@ -1183,39 +1215,38 @@ async function ejecutarChecadaKiosco(tipo){
 
   try {
     const res = await api({
-      action:    'kiosco_checar',
-      kiosk_key: KIOSK_KEY,
+      action:    'checar',
       email:     empleadoActual.email,
       nombre:    empleadoActual.nombre,
       tipo:      tipo,
-      lat:       coordsKiosco.lat,
-      lng:       coordsKiosco.lng,
+      lat:       coordsActuales.lat,
+      lng:       coordsActuales.lng,
       foto:      empleadoActual.fotoB64,
       similitud: empleadoActual.similitud
     });
 
     if (res.ok) {
       toast('✅ ' + res.mensaje, 'ok', 4000);
-      resetearKiosco();
+      resetearPantalla();
     } else {
       toast(res.error || 'Error al registrar', 'error', 4000);
-      resetearKiosco();
+      resetearPantalla();
     }
   } catch {
     toast('Error de conexión con el servidor.', 'error');
-    resetearKiosco();
+    resetearPantalla();
   }
 }
 
-function resetearKiosco(){
+function resetearPantalla(){
   clearTimeout(timerAutoReset);
   empleadoActual = null;
-  $('kiosk-step-actions').style.display = 'none';
-  $('kiosk-step-scan').style.display    = 'block';
+  $('step-actions').style.display = 'none';
+  $('step-scan').style.display    = 'block';
 }
 
 // ══════════════════════════════════════════════
-// MÓDULO ACLARACIONES (KIOSCO)
+// MÓDULO ACLARACIONES
 // ══════════════════════════════════════════════
 function abrirModalAclaracion(){
   if (!empleadoActual) return;
@@ -1246,15 +1277,16 @@ $('btn-enviar-aclaracion').addEventListener('click', async () => {
 
   try {
     const res = await api({
-      action: 'kiosco_aclaracion', kiosk_key: KIOSK_KEY,
-      email: empleadoActual.email, nombre: empleadoActual.nombre,
+      action: 'crear_aclaracion',
+      email: empleadoActual.email,
+      nombre: empleadoActual.nombre,
       fecha, tipo, hora_solicitada: hora, motivo
     });
 
     if (res.ok){
       toast('✅ ' + res.mensaje, 'ok', 4000);
       cerrarModalAclaracion();
-      resetearKiosco();
+      resetearPantalla();
     } else {
       toast(res.error || 'No se pudo enviar', 'error');
     }
@@ -1329,8 +1361,8 @@ function entrarPanelAdmin(){
 function cerrarSesionAdmin(){
   sesionAdmin = null;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $('screen-kiosco').classList.add('active');
-  inicializarKiosco();
+  $('screen-main').classList.add('active');
+  inicializarApp();
 }
 
 function cambiarTabAdmin(tab){
@@ -1393,7 +1425,11 @@ async function cargarRegistros(){
           <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</span>
           ${r.hora_original ? `<br><span class="audit-tag">Orig: ${esc(r.hora_original.replace("'",''))}</span>` : ''}
         </td>
-        <td>${r.latitud && r.latitud !== '0' ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Mapa</a>` : 'Tableta Fija'}</td>
+        <td>
+          ${r.latitud && r.latitud !== '0'
+            ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Ver mapa</a><span class="coord">${esc(r.latitud)}, ${esc(r.longitud)}</span>`
+            : '<span style="color:var(--muted)">Sin GPS</span>'}
+        </td>
         <td>
           ${r.foto_url ? `<a href="${esc(r.foto_url)}" target="_blank" class="foto-link">📷 Foto</a>` : '—'}
           ${r.similitud_facial ? `<span class="coord">Match: ${esc(r.similitud_facial)}</span>` : ''}
@@ -1406,11 +1442,11 @@ async function cargarRegistros(){
   }
 }
 
-// ── VISTA 2: CONTADOR DE NÓMINA, RETARDOS Y FALTAS ───────────
+// ── VISTA 2: NÓMINA, RETARDOS Y FALTAS ───────────────────────
 async function cargarReporteNomina(){
   const tbRes = $('nomina-resumen-tbody');
   const tbInc = $('nomina-incidencias-tbody');
-  tbRes.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Calculando días, horas, retardos y faltas…</td></tr>';
+  tbRes.innerHTML = '<tr><td colspan="6" class="loading"><span class="spinner"></span> Calculando nómina…</td></tr>';
   tbInc.innerHTML = '<tr><td colspan="4" class="loading"><span class="spinner"></span> Analizando incidencias…</td></tr>';
 
   try {
@@ -1432,7 +1468,6 @@ async function cargarReporteNomina(){
     const incidencias = res.incidencias || [];
     ultimoReporteNomina = resumen;
 
-    // Totales superiores
     const totDias     = resumen.reduce((s, r) => s + r.dias_trabajados, 0);
     const totMin      = resumen.reduce((s, r) => s + r.minutos_laborados, 0);
     const totRetardos = resumen.reduce((s, r) => s + r.retardos, 0);
@@ -1443,7 +1478,6 @@ async function cargarReporteNomina(){
     $('nom-st-retardos').textContent = totRetardos;
     $('nom-st-faltas').textContent   = totFaltas;
 
-    // Render tabla de nómina
     if (!resumen.length){
       tbRes.innerHTML = '<tr><td colspan="6" class="loading">Sin personal para calcular</td></tr>';
     } else {
@@ -1453,29 +1487,16 @@ async function cargarReporteNomina(){
           <td style="font-family:var(--font-mono);font-weight:700">${esc(r.hora_entrada)} <span style="font-size:11px;color:var(--muted)">(+${res.tolerancia_aplicada}m)</span></td>
           <td><span class="hist-badge badge-entrada">${r.dias_trabajados} día(s)</span></td>
           <td style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc(r.horas_formato)} <span style="font-size:11px;color:var(--muted)">(${r.horas_decimales} hrs)</span></td>
-          <td>
-            ${r.retardos > 0
-              ? `<span class="hist-badge badge-comida">${r.retardos} (${r.minutos_retardo} min)</span>`
-              : '<span style="color:var(--muted)">0</span>'}
-          </td>
-          <td>
-            ${r.faltas > 0
-              ? `<span class="hist-badge badge-salida">${r.faltas} falta(s)</span>`
-              : '<span style="color:var(--muted)">0</span>'}
-          </td>
+          <td>${r.retardos > 0 ? `<span class="hist-badge badge-comida">${r.retardos} (${r.minutos_retardo} min)</span>` : '<span style="color:var(--muted)">0</span>'}</td>
+          <td>${r.faltas > 0 ? `<span class="hist-badge badge-salida">${r.faltas} falta(s)</span>` : '<span style="color:var(--muted)">0</span>'}</td>
         </tr>
       `).join('');
     }
 
-    // Render tabla de incidencias
     if (!incidencias.length){
       tbInc.innerHTML = '<tr><td colspan="4" class="loading">🎉 Sin retardos ni faltas en este período</td></tr>';
     } else {
-      const incBadge = {
-        'Retardo':    'badge-comida',
-        'Falta':      'badge-salida',
-        'Sin Salida': 'badge-comida'
-      };
+      const incBadge = { 'Retardo': 'badge-comida', 'Falta': 'badge-salida', 'Sin Salida': 'badge-comida' };
       tbInc.innerHTML = incidencias.map(inc => `
         <tr>
           <td style="font-family:var(--font-mono);font-weight:700">${esc(inc.fecha)}</td>
@@ -1497,15 +1518,9 @@ function exportarNominaCSV(){
   }
   const encabezados = ['Nombre', 'Correo', 'Hora Entrada Base', 'Dias Trabajados', 'Horas Netas (Texto)', 'Horas Decimales', 'Retardos', 'Minutos Retardo', 'Faltas'];
   const filas = ultimoReporteNomina.map(r => [
-    `"${r.nombre.replace(/"/g, '""')}"`,
-    `"${r.email}"`,
-    `"${r.hora_entrada}"`,
-    r.dias_trabajados,
-    `"${r.horas_formato}"`,
-    r.horas_decimales,
-    r.retardos,
-    r.minutos_retardo,
-    r.faltas
+    `"${r.nombre.replace(/"/g, '""')}"`, `"${r.email}"`, `"${r.hora_entrada}"`,
+    r.dias_trabajados, `"${r.horas_formato}"`, r.horas_decimales,
+    r.retardos, r.minutos_retardo, r.faltas
   ].join(','));
 
   const csvContent = '\uFEFF' + [encabezados.join(','), ...filas].join('\n');
@@ -1723,7 +1738,7 @@ async function iniciarEnrolamientoCamara(email, nombre){
   emailEnrolar = email;
   descriptorEnrolar = null;
   $('cam-title').textContent = `Registrar rostro · ${nombre}`;
-  $('cam-sub').textContent   = 'Mira de frente a la cámara de la tableta y presiona 📷';
+  $('cam-sub').textContent   = 'Mira de frente a la cámara y presiona 📷';
   $('btn-guardar-rostro').style.display = 'none';
   await abrirCamaraBase(false);
 }
@@ -1798,10 +1813,13 @@ $('btn-excel').addEventListener('click', async () => {
 });
 
 // ══════════════════════════════════════════════
-// ARRANQUE AUTOMÁTICO DE LA TABLETA
+// ARRANQUE Y SERVICE WORKER
 // ══════════════════════════════════════════════
-iniciarGPSKiosco();
-inicializarKiosco();
+inicializarApp();
+
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
