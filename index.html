@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Checador">
 <link rel="manifest" href="manifest.json">
-<title>Checador Biométrico Móvil</title>
+<title>Checador Biométrico Híbrido · Huella y Facial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -114,16 +114,41 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 .dot.warn{background:var(--accent-ind)}
 .dot.err{background:#ef4444}
 
-.btn-scan-hero{
+/* Botones de autenticación biométrica (Huella + Rostro) */
+.auth-options-stack{display:flex;flex-direction:column;gap:.85rem}
+
+.btn-fingerprint-hero{
   width:100%;padding:1.35rem 1.25rem;border:none;border-radius:14px;
+  background:linear-gradient(135deg, #0f2942 0%, #163a5f 100%);
+  color:#ffffff;border-bottom:4px solid var(--accent-ind);
+  box-shadow:var(--shadow-md);cursor:pointer;transition:all .18s;
+  display:none;align-items:center;justify-content:center;gap:12px;
+  font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:0.2px;
+}
+.btn-fingerprint-hero:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+.btn-fingerprint-hero:active:not(:disabled){transform:scale(.99)}
+.btn-fingerprint-hero:disabled{opacity:0.55;cursor:not-allowed}
+
+.btn-scan-hero{
+  width:100%;padding:1.25rem;border:none;border-radius:14px;
   background:var(--primary);color:#ffffff;border-bottom:4px solid var(--navy-dark);
   box-shadow:var(--shadow-md);cursor:pointer;transition:all .18s;
   display:flex;align-items:center;justify-content:center;gap:12px;
-  font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:0.2px;
+  font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:0.2px;
 }
-.btn-scan-hero:hover:not(:disabled){background:var(--primary-hover);transform:translateY(-2px)}
+.btn-scan-hero.secondary-mode{
+  background:var(--surface);color:var(--primary);
+  border:2px solid var(--primary);border-bottom-width:4px;
+  padding:1.05rem;font-size:15px;box-shadow:var(--shadow-sm);
+}
+.btn-scan-hero:hover:not(:disabled){transform:translateY(-2px)}
 .btn-scan-hero:active:not(:disabled){transform:scale(.99)}
 .btn-scan-hero:disabled{opacity:0.55;cursor:not-allowed}
+
+.hint-biometria{
+  text-align:center;font-size:12px;color:var(--muted);font-weight:500;
+  margin-top:.2rem;display:none;
+}
 
 .identified-card{
   background:var(--surface);border:2px solid var(--primary);border-radius:14px;
@@ -144,6 +169,19 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
   color:var(--muted);background:var(--surface2);border:1px solid var(--border);
   padding:7px 11px;border-radius:8px;margin-bottom:.9rem;
 }
+
+/* Banner para vincular huella después de reconocimiento facial */
+.enroll-finger-box{
+  background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:10px;
+  padding:.8rem .95rem;margin-bottom:.95rem;display:none;
+  align-items:center;justify-content:space-between;gap:10px;
+}
+.enroll-finger-text{font-size:12px;color:#1e3a8a;font-weight:600;line-height:1.35}
+.btn-link-finger{
+  background:var(--primary);color:#fff;border:none;border-radius:8px;
+  padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.btn-link-finger:hover{background:var(--primary-hover)}
 
 .check-grid{display:grid;gap:.75rem;margin-bottom:1rem}
 .check-card{
@@ -251,7 +289,7 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 }
 
 /* ── PANEL ADMIN ────────────────────────────────── */
-.admin-body{flex:1;padding:1.25rem 1rem 3rem;overflow-y:auto;max-width:1120px;margin:0 auto;width:100%}
+.admin-body{flex:1;padding:1.25rem 1rem 3rem;overflow-y:auto;max-width:1140px;margin:0 auto;width:100%}
 .admin-tabs{display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap}
 .tab-btn{
   padding:9px 14px;border-radius:9px;border:1.5px solid var(--border-strong);
@@ -295,13 +333,13 @@ input,button,select,textarea{font-family:inherit;font-size:inherit}
 
 .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
+table{width:100%;border-collapse:collapse;min-width:720px}
 thead{background:var(--primary);color:#ffffff}
 th{text-align:left;padding:12px 14px;font-size:11px;font-weight:700;text-transform:uppercase;color:#e2e8f0;white-space:nowrap}
 td{padding:11px 14px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
 tbody tr:nth-child(even) td{background:#f8fafc}
 .hist-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;
   font-size:11px;font-weight:700;text-transform:uppercase;
 }
 .badge-entrada{background:var(--success-bg);color:var(--success)}
@@ -348,7 +386,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 <body>
 
 <!-- ═══════════════════════════════════════════════
-     PANTALLA PRINCIPAL: CHECADOR MÓVIL UNIVERSAL
+     PANTALLA PRINCIPAL: CHECADOR HÍBRIDO (HUELLA + FACIAL)
 ════════════════════════════════════════════════ -->
 <section id="screen-main" class="screen active">
   <div class="header">
@@ -361,7 +399,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
       <div class="header-info">
         <span class="header-name">Control de Asistencia</span>
-        <span class="header-role">Checador Biométrico Móvil</span>
+        <span class="header-role">Biometría Híbrida · Huella y Facial</span>
       </div>
     </div>
     <button class="btn-header" onclick="abrirLoginAdmin()">🔒 Admin</button>
@@ -375,16 +413,25 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
       <div class="sys-status-bar">
         <span class="dot warn" id="sys-dot"></span>
-        <span id="sys-text">Iniciando reconocimiento facial…</span>
+        <span id="sys-text">Iniciando sistema biométrico…</span>
       </div>
     </div>
 
-    <!-- Paso 1: Botón para escanear rostro desde cualquier teléfono -->
-    <div id="step-scan">
+    <!-- Paso 1: Opciones de autenticación (Huella nativa si el teléfono la tiene + Facial siempre disponible) -->
+    <div id="step-scan" class="auth-options-stack">
+      <button class="btn-fingerprint-hero" id="btn-checar-huella" onclick="autenticarConHuellaNativa()">
+        <span style="font-size:23px">👆</span>
+        <span>Checar con Huella</span>
+      </button>
+
       <button class="btn-scan-hero" id="btn-iniciar-escaneo" onclick="abrirModalEscaneo()" disabled>
         <span>📷</span>
-        <span>Identificarme y Checar</span>
+        <span id="lbl-btn-facial">Identificarme con Rostro</span>
       </button>
+
+      <div class="hint-biometria" id="hint-huella">
+        ¿Primera vez con huella? Identifícate primero con <strong>Rostro</strong> para vincular tu lector.
+      </div>
     </div>
 
     <!-- Paso 2: Empleado identificado -->
@@ -394,13 +441,21 @@ tbody tr:nth-child(even) td{background:#f8fafc}
           <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase">Identidad Verificada</div>
           <div class="id-user-name" id="id-nombre">—</div>
         </div>
-        <span class="id-match-badge" id="id-similitud">95% Match</span>
+        <span class="id-match-badge" id="id-similitud">Verificado</span>
       </div>
 
       <!-- Indicador de GPS del teléfono -->
       <div class="gps-mini-bar">
         <span class="dot warn" id="gps-dot"></span>
         <span id="gps-text">Obteniendo ubicación GPS del teléfono…</span>
+      </div>
+
+      <!-- Opción para vincular el lector de huellas nativo si entró por rostro -->
+      <div class="enroll-finger-box" id="box-vincular-huella">
+        <div class="enroll-finger-text">
+          👆 <strong>Lector detectado:</strong> vincula tu huella para checar en 1 segundo sin abrir cámara.
+        </div>
+        <button class="btn-link-finger" id="btn-vincular-huella" onclick="vincularHuellaEnDispositivo()">Vincular huella</button>
       </div>
 
       <div class="check-grid">
@@ -462,7 +517,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       <button class="tab-btn" id="tab-btn-aclaraciones" onclick="cambiarTabAdmin('aclaraciones')">
         ⚠️ Aclaraciones <span class="badge-count" id="badge-acla-count">0</span>
       </button>
-      <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Horarios</button>
+      <button class="tab-btn" id="tab-btn-usuarios" onclick="cambiarTabAdmin('usuarios')">👤 Personal y Biometría</button>
     </div>
 
     <!-- VISTA 1: REGISTROS -->
@@ -496,7 +551,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
                 <th>Fecha</th>
                 <th>Hora</th>
                 <th>Ubicación GPS</th>
-                <th>Evidencia / Auditoría</th>
+                <th>Biometría / Auditoría</th>
               </tr>
             </thead>
             <tbody id="admin-tbody">
@@ -601,7 +656,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
       </div>
     </div>
 
-    <!-- VISTA 4: PERSONAL, ROSTROS Y HORARIOS -->
+    <!-- VISTA 4: PERSONAL, ROSTROS, HUELLAS Y HORARIOS -->
     <div id="admin-view-usuarios" style="display:none">
       <div class="table-wrap">
         <div class="table-scroll">
@@ -611,7 +666,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
                 <th>Nombre</th>
                 <th>Correo</th>
                 <th>Horario Entrada</th>
-                <th>Biometría Facial</th>
+                <th>Rostro / Huella</th>
                 <th>Configurar</th>
               </tr>
             </thead>
@@ -628,7 +683,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 <input type="file" id="inp-foto-archivo" accept="image/*" style="display:none">
 
 <!-- ═══════════════════════════════════════════════
-     MODAL 1: CÁMARA
+     MODAL 1: CÁMARA FACIAL
 ════════════════════════════════════════════════ -->
 <div class="modal-overlay" id="modal-camara">
   <div class="modal">
@@ -783,11 +838,12 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 
 <script>
 // ══════════════════════════════════════════════
-// CONFIGURACIÓN (SIN BLOQUEO DE DISPOSITIVO)
+// CONFIGURACIÓN
 // ══════════════════════════════════════════════
 const API_URL    = 'https://script.google.com/macros/s/AKfycbw1AeZw2Rk8qf9cY82gtyarAqb4bUAJgDSCQbHOkTDnlTb9Bdd67wnBQ4PXtYym-A2hlA/exec';
 const MODELS_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
 const UMBRAL_DISTANCIA = 0.52;
+const LOCAL_CRED_KEY   = 'checador_webauthn_cred_id';
 
 // ══════════════════════════════════════════════
 // ESTADO GLOBAL
@@ -796,8 +852,9 @@ let sesionAdmin = null;
 let faceMatcher = null;
 let empleadosMap = {};
 let coordsActuales = { lat: '', lng: '' };
+let soportaHuellaNativa = false;
 
-let empleadoActual = null;
+let empleadoActual = null; // { email, nombre, fotoB64, similitud, metodo: 'facial'|'huella' }
 let stream = null;
 let modoCamara = 'identificar';
 let emailEnrolar = null;
@@ -821,7 +878,7 @@ function esc(str){
     .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
 
-function toast(msg, tipo='ok', ms=3200){
+function toast(msg, tipo='ok', ms=3400){
   const t = $('toast');
   t.textContent = msg;
   t.className = 'toast ' + tipo + ' show';
@@ -840,6 +897,188 @@ async function api(body){
   }
   const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(payload) });
   return await r.json();
+}
+
+// ══════════════════════════════════════════════
+// UTILIDADES WEBAUTHN (LECTOR DE HUELLAS NATIVO)
+// ══════════════════════════════════════════════
+function bufferToBase64Url(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let str = '';
+  for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBuffer(base64url) {
+  const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
+  const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const buffer = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) buffer[i] = raw.charCodeAt(i);
+  return buffer.buffer;
+}
+
+function challengeAleatorio() {
+  const arr = new Uint8Array(32);
+  crypto.getRandomValues(arr);
+  return arr;
+}
+
+async function detectarSensorHuellaNativo() {
+  try {
+    if (
+      window.isSecureContext &&
+      window.PublicKeyCredential &&
+      typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
+    ) {
+      soportaHuellaNativa = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } else {
+      soportaHuellaNativa = false;
+    }
+  } catch {
+    soportaHuellaNativa = false;
+  }
+
+  if (soportaHuellaNativa) {
+    $('btn-checar-huella').style.display = 'flex';
+    $('btn-iniciar-escaneo').classList.add('secondary-mode');
+    $('lbl-btn-facial').textContent = 'Usar Reconocimiento Facial';
+    $('hint-huella').style.display = localStorage.getItem(LOCAL_CRED_KEY) ? 'none' : 'block';
+  } else {
+    $('btn-checar-huella').style.display = 'none';
+    $('btn-iniciar-escaneo').classList.remove('secondary-mode');
+    $('lbl-btn-facial').textContent = 'Identificarme con Rostro';
+    $('hint-huella').style.display = 'none';
+  }
+}
+
+// Vincular huella del empleado en este teléfono (requiere haberse identificado antes con cámara facial)
+async function vincularHuellaEnDispositivo() {
+  if (!empleadoActual || !soportaHuellaNativa) return;
+
+  const btn = $('btn-vincular-huella');
+  btn.textContent = 'Coloca tu huella…';
+  btn.disabled = true;
+
+  try {
+    const userIdBytes = new TextEncoder().encode(empleadoActual.email);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: challengeAleatorio(),
+        rp: { name: 'Checador de Asistencia' },
+        user: {
+          id: userIdBytes,
+          name: empleadoActual.email,
+          displayName: empleadoActual.nombre
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },   // ES256
+          { type: 'public-key', alg: -257 }  // RS256
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred'
+        },
+        timeout: 60000,
+        attestation: 'none'
+      }
+    });
+
+    const credentialId = bufferToBase64Url(cred.rawId);
+    const res = await api({
+      action: 'guardar_huella',
+      email: empleadoActual.email,
+      credential_id: credentialId
+    });
+
+    if (res.ok) {
+      localStorage.setItem(LOCAL_CRED_KEY, credentialId);
+      if (empleadosMap[empleadoActual.email]) {
+        empleadosMap[empleadoActual.email].tieneHuella = true;
+      }
+      $('box-vincular-huella').style.display = 'none';
+      $('hint-huella').style.display = 'none';
+      toast('✅ ' + res.mensaje, 'ok', 4200);
+    } else {
+      toast(res.error || 'No se pudo guardar la huella', 'error');
+    }
+  } catch (err) {
+    if (err.name !== 'NotAllowedError') {
+      toast('No se pudo vincular huella: ' + err.message, 'error');
+    } else {
+      toast('Lectura de huella cancelada', 'error');
+    }
+  }
+
+  btn.textContent = 'Vincular huella';
+  btn.disabled = false;
+}
+
+// Autenticar directamente con el sensor de huellas del teléfono
+async function autenticarConHuellaNativa() {
+  if (!soportaHuellaNativa) {
+    abrirModalEscaneo();
+    return;
+  }
+
+  const btn = $('btn-checar-huella');
+  const htmlOriginal = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> <span>Coloca tu huella en el lector…</span>';
+  btn.disabled = true;
+
+  obtenerGPSMovil();
+
+  try {
+    const savedCredId = localStorage.getItem(LOCAL_CRED_KEY);
+    const publicKeyOpts = {
+      challenge: challengeAleatorio(),
+      userVerification: 'required',
+      timeout: 60000
+    };
+
+    // Si este teléfono ya tiene una credencial guardada localmente, la pide directo (compatible con todos los Android/iOS)
+    if (savedCredId) {
+      publicKeyOpts.allowCredentials = [{
+        type: 'public-key',
+        id: base64UrlToBuffer(savedCredId),
+        transports: ['internal']
+      }];
+    }
+
+    const assertion = await navigator.credentials.get({ publicKey: publicKeyOpts });
+    const credentialId = bufferToBase64Url(assertion.rawId);
+
+    const res = await api({
+      action: 'autenticar_huella',
+      credential_id: credentialId
+    });
+
+    if (res.ok) {
+      localStorage.setItem(LOCAL_CRED_KEY, credentialId);
+      empleadoActual = {
+        email:     res.email,
+        nombre:    res.nombre,
+        fotoB64:   '',
+        similitud: 'Huella Nativa',
+        metodo:    'huella'
+      };
+      mostrarOpcionesEmpleado(res.registros || []);
+    } else {
+      localStorage.removeItem(LOCAL_CRED_KEY);
+      $('hint-huella').style.display = 'block';
+      toast(res.error || 'Huella no reconocida. Usa Reconocimiento Facial para vincularla.', 'error', 4500);
+    }
+  } catch (err) {
+    if (err.name === 'NotAllowedError') {
+      toast('Verificación cancelada o sin huella vinculada en este teléfono. Usa Reconocimiento Facial.', 'error', 4200);
+    } else {
+      toast('Lector no disponible: usa Reconocimiento Facial.', 'error');
+    }
+  }
+
+  btn.innerHTML = htmlOriginal;
+  btn.disabled = false;
 }
 
 // ══════════════════════════════════════════════
@@ -886,9 +1125,11 @@ function obtenerGPSMovil(){
 }
 
 // ══════════════════════════════════════════════
-// INICIALIZAR IA Y BASE DE ROSTROS
+// INICIALIZAR IA FACIAL Y SENSOR DE HUELLA
 // ══════════════════════════════════════════════
 async function inicializarApp(){
+  await detectarSensorHuellaNativo();
+
   $('sys-dot').className = 'dot warn';
   $('sys-text').textContent = 'Cargando reconocimiento facial…';
   $('btn-iniciar-escaneo').disabled = true;
@@ -935,7 +1176,8 @@ async function inicializarApp(){
     } else {
       faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, UMBRAL_DISTANCIA);
       $('sys-dot').className = 'dot ok';
-      $('sys-text').textContent = `Listo para checar · ${labeledDescriptors.length} perfil(es) activos`;
+      const modoTxt = soportaHuellaNativa ? 'Huella y Rostro activos' : 'Reconocimiento Facial activo';
+      $('sys-text').textContent = `${modoTxt} · ${labeledDescriptors.length} perfil(es)`;
       $('btn-iniciar-escaneo').disabled = false;
     }
   } catch (err) {
@@ -945,15 +1187,15 @@ async function inicializarApp(){
 }
 
 // ══════════════════════════════════════════════
-// ESCANEO AUTOMÁTICO EN VIVO DESDE CUALQUIER CELULAR
+// ESCANEO FACIAL AUTOMÁTICO EN VIVO (RESPALDO UNIVERSAL)
 // ══════════════════════════════════════════════
 async function abrirModalEscaneo(){
   if (!faceMatcher) return;
   modoCamara = 'identificar';
-  $('cam-title').textContent = 'Identificación Automática';
+  $('cam-title').textContent = 'Identificación Facial';
   $('cam-sub').textContent   = 'Mira de frente a tu cámara; te reconoceremos automáticamente';
   $('btn-guardar-rostro').style.display = 'none';
-  obtenerGPSMovil(); // Solicita GPS en paralelo mientras escanea la cara
+  obtenerGPSMovil();
   await abrirCamaraBase(true);
 }
 
@@ -1079,7 +1321,13 @@ async function finalizarIdentificacionAutomatica(emp, pctSimilitud){
   $('btn-capturar').style.display = 'none';
   detenerCamara();
 
-  empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
+  empleadoActual = {
+    email:     emp.email,
+    nombre:    emp.nombre,
+    fotoB64:   fotoB64,
+    similitud: pctSimilitud,
+    metodo:    'facial'
+  };
   $('cam-status-text').textContent = `¡Hola, ${emp.nombre}! Consultando tu jornada…`;
 
   try {
@@ -1137,7 +1385,7 @@ $('btn-capturar').addEventListener('click', async () => {
 
     const emp = empleadosMap[match.label];
     const pctSimilitud = Math.max(0, Math.min(100, Math.round((1 - match.distance) * 100)));
-    empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud };
+    empleadoActual = { email: emp.email, nombre: emp.nombre, fotoB64, similitud: pctSimilitud, metodo: 'facial' };
 
     const estadoRes = await api({ action: 'estado_hoy', email: emp.email });
     cerrarModalCamara();
@@ -1162,8 +1410,18 @@ function mostrarOpcionesEmpleado(registrosHoy){
   $('step-scan').style.display    = 'none';
   $('step-actions').style.display = 'block';
 
-  $('id-nombre').textContent    = empleadoActual.nombre;
-  $('id-similitud').textContent = `${empleadoActual.similitud}% Match`;
+  $('id-nombre').textContent = empleadoActual.nombre;
+  $('id-similitud').textContent = empleadoActual.metodo === 'huella'
+    ? '👆 Huella Verificada'
+    : `📷 ${empleadoActual.similitud}% Match`;
+
+  // Mostrar invitación para vincular huella si el teléfono tiene sensor y aún no está vinculada aquí
+  const yaVinculadaLocal = Boolean(localStorage.getItem(LOCAL_CRED_KEY));
+  if (soportaHuellaNativa && empleadoActual.metodo === 'facial' && !yaVinculadaLocal) {
+    $('box-vincular-huella').style.display = 'flex';
+  } else {
+    $('box-vincular-huella').style.display = 'none';
+  }
 
   const tipos = registrosHoy.map(r => String(r.tipo || '').trim());
   const tiene = t => tipos.includes(t);
@@ -1221,8 +1479,9 @@ async function ejecutarChecada(tipo){
       tipo:      tipo,
       lat:       coordsActuales.lat,
       lng:       coordsActuales.lng,
-      foto:      empleadoActual.fotoB64,
-      similitud: empleadoActual.similitud
+      foto:      empleadoActual.fotoB64 || '',
+      similitud: empleadoActual.similitud,
+      metodo:    empleadoActual.metodo || 'facial'
     });
 
     if (res.ok) {
@@ -1242,7 +1501,7 @@ function resetearPantalla(){
   clearTimeout(timerAutoReset);
   empleadoActual = null;
   $('step-actions').style.display = 'none';
-  $('step-scan').style.display    = 'block';
+  $('step-scan').style.display    = 'flex';
 }
 
 // ══════════════════════════════════════════════
@@ -1416,27 +1675,30 @@ async function cargarRegistros(){
       'Entrada':'badge-entrada', 'Comida':'badge-comida',
       'Inicio Comida':'badge-comida', 'Fin Comida':'badge-comida', 'Salida':'badge-salida'
     };
-    tbody.innerHTML = regs.map(r => `
-      <tr>
-        <td><strong>${esc(r.nombre||r.email)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.email)}</span></td>
-        <td><span class="hist-badge ${badgeClass[r.tipo]||''}">${esc(r.tipo||'—')}</span></td>
-        <td>${esc((r.fecha||'—').replace("'", ''))}</td>
-        <td>
-          <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</span>
-          ${r.hora_original ? `<br><span class="audit-tag">Orig: ${esc(r.hora_original.replace("'",''))}</span>` : ''}
-        </td>
-        <td>
-          ${r.latitud && r.latitud !== '0'
-            ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Ver mapa</a><span class="coord">${esc(r.latitud)}, ${esc(r.longitud)}</span>`
-            : '<span style="color:var(--muted)">Sin GPS</span>'}
-        </td>
-        <td>
-          ${r.foto_url ? `<a href="${esc(r.foto_url)}" target="_blank" class="foto-link">📷 Foto</a>` : '—'}
-          ${r.similitud_facial ? `<span class="coord">Match: ${esc(r.similitud_facial)}</span>` : ''}
-          ${r.nota_admin ? `<span class="coord" style="color:var(--warn)">${esc(r.nota_admin)}</span>` : ''}
-        </td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = regs.map(r => {
+      const esHuella = String(r.similitud_facial || '').includes('Huella');
+      return `
+        <tr>
+          <td><strong>${esc(r.nombre||r.email)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(r.email)}</span></td>
+          <td><span class="hist-badge ${badgeClass[r.tipo]||''}">${esc(r.tipo||'—')}</span></td>
+          <td>${esc((r.fecha||'—').replace("'", ''))}</td>
+          <td>
+            <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc((r.hora||'—').replace("'", ''))}</span>
+            ${r.hora_original ? `<br><span class="audit-tag">Orig: ${esc(r.hora_original.replace("'",''))}</span>` : ''}
+          </td>
+          <td>
+            ${r.latitud && r.latitud !== '0'
+              ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.latitud)},${encodeURIComponent(r.longitud)}" target="_blank" class="foto-link">📍 Ver mapa</a><span class="coord">${esc(r.latitud)}, ${esc(r.longitud)}</span>`
+              : '<span style="color:var(--muted)">Sin GPS</span>'}
+          </td>
+          <td>
+            ${r.foto_url ? `<a href="${esc(r.foto_url)}" target="_blank" class="foto-link">📷 Foto</a>` : ''}
+            ${esHuella ? `<span class="hist-badge badge-entrada">👆 Huella Nativa</span>` : (r.similitud_facial ? `<span class="coord">Facial: ${esc(r.similitud_facial)}</span>` : '')}
+            ${r.nota_admin ? `<span class="coord" style="color:var(--warn)">${esc(r.nota_admin)}</span>` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
   } catch {
     tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin conexión</td></tr>';
   }
@@ -1642,7 +1904,7 @@ async function rechazarAclaracion(id){
   else { toast(res.error || 'Error al rechazar', 'error'); }
 }
 
-// ── VISTA 4: USUARIOS, ROSTROS Y HORARIOS ────────────────────
+// ── VISTA 4: USUARIOS, ROSTROS, HUELLAS Y HORARIOS ───────────
 async function cargarUsuariosAdmin(){
   const tbody = $('admin-users-tbody');
   tbody.innerHTML = '<tr><td colspan="5" class="loading"><span class="spinner"></span> Cargando personal…</td></tr>';
@@ -1666,21 +1928,38 @@ async function cargarUsuariosAdmin(){
             <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary)">${esc(u.hora_entrada)}</span>
             <span class="coord">Descanso: ${esc(descArr.join(', ') || 'Ninguno')}</span>
           </td>
-          <td>
+          <td style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
             ${u.tieneRostro
-              ? '<span class="hist-badge badge-entrada">Registrado</span>'
-              : '<span class="hist-badge badge-salida">Sin rostro</span>'}
+              ? '<span class="hist-badge badge-entrada">📷 Rostro OK</span>'
+              : '<span class="hist-badge badge-salida">📷 Sin rostro</span>'}
+            ${u.tieneHuella
+              ? '<span class="hist-badge badge-entrada">👆 Huella OK</span>'
+              : '<span class="hist-badge badge-comida">👆 Sin huella</span>'}
           </td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="foto-link" onclick="abrirModalHorario('${esc(u.email)}','${esc(u.nombre)}','${esc(u.hora_entrada)}','${esc(u.dias_descanso)}')">⏰ Horario</button>
-            <button class="foto-link" onclick="iniciarEnrolamientoCamara('${esc(u.email)}','${esc(u.nombre)}')">📷 Cámara</button>
-            <button class="foto-link" onclick="subirFotoParaUsuario('${esc(u.email)}')">📁 Foto</button>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="foto-link" onclick="abrirModalHorario('${esc(u.email)}','${esc(u.nombre)}','${esc(u.hora_entrada)}','${esc(u.dias_descanso)}')">⏰ Horario</button>
+              <button class="foto-link" onclick="iniciarEnrolamientoCamara('${esc(u.email)}','${esc(u.nombre)}')">📷 Cámara</button>
+              <button class="foto-link" onclick="subirFotoParaUsuario('${esc(u.email)}')">📁 Foto</button>
+              ${u.tieneHuella ? `<button class="foto-link btn-reject" onclick="desvincularHuellaAdmin('${esc(u.email)}')">🗑️ Quitar Huella</button>` : ''}
+            </div>
           </td>
         </tr>
       `;
     }).join('');
   } catch {
     tbody.innerHTML = '<tr><td colspan="5" class="loading">Error al cargar usuarios</td></tr>';
+  }
+}
+
+async function desvincularHuellaAdmin(email){
+  if (!confirm(`¿Desvincular los lectores de huella registrados para ${email}?`)) return;
+  const res = await api({ action: 'limpiar_huella', email_objetivo: email });
+  if (res.ok){
+    toast(res.mensaje, 'ok');
+    cargarUsuariosAdmin();
+  } else {
+    toast(res.error || 'No se pudo desvincular', 'error');
   }
 }
 
